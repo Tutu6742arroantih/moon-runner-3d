@@ -1,0 +1,835 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>MOON RUNNER 3D</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080d20;font-family:Arial,sans-serif;touch-action:none}canvas{position:fixed;inset:0;z-index:0;pointer-events:auto;display:block;width:100%;height:100%;touch-action:none}#hud{position:fixed;inset:0;pointer-events:none;color:white;text-shadow:0 2px 5px #000}#brand{position:absolute;top:14px;left:14px;font-weight:900;letter-spacing:2px;font-size:clamp(17px,4vw,25px)}#score{position:absolute;top:14px;right:14px;text-align:right;font-weight:bold;font-size:clamp(15px,3.8vw,22px)}#runTimer{display:block !important;position:absolute;z-index:2000;top:62px;right:14px;left:auto;transform:none;min-width:104px;padding:9px 15px;border-radius:13px;background:rgba(4,17,39,.96);border:1.5px solid #65dcff;color:#ffffff;font-size:17px;font-weight:900;letter-spacing:.5px;text-align:center;opacity:1;visibility:visible;box-shadow:0 4px 18px rgba(0,0,0,.65),0 0 16px rgba(35,190,255,.35);backdrop-filter:blur(7px);font-variant-numeric:tabular-nums;text-shadow:0 1px 3px #000}#distanceHud{display:block !important;position:absolute;z-index:2001;top:116px;right:14px;min-width:104px;padding:8px 13px;border-radius:12px;background:rgba(4,17,39,.94);border:1.5px solid #65dcff;color:#fff;font-size:16px;font-weight:900;text-align:center;box-shadow:0 4px 16px rgba(0,0,0,.55);font-variant-numeric:tabular-nums}#runTimer span:first-child{opacity:1;color:#bdefff;font-weight:800}#help{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);font-size:13px;text-align:center;white-space:nowrap;background:#07122699;padding:9px 14px;border:1px solid #ffffff33;border-radius:20px}#overlay{position:fixed;inset:0;z-index:1000;pointer-events:auto;touch-action:pan-y;display:flex;align-items:center;justify-content:center;background:#030817bb;color:white;text-align:center;padding:24px}#panel{position:relative;z-index:1001;pointer-events:auto;touch-action:pan-y;max-width:420px;width:100%;max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain;background:#101d37ed;border:1px solid #77dfff66;border-radius:22px;padding:26px;box-shadow:0 10px 50px #0009}#panel h1{margin:0 0 8px;color:#7fffd4;font-size:30px}#panel p{line-height:1.5;color:#e2edff}button{position:relative;z-index:1002;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;border:0;border-radius:24px;padding:14px 28px;background:#6df5cb;color:#052019;font-size:17px;font-weight:800}#small{font-size:12px;color:#aabbd8}
+#rankBtn{position:relative;z-index:1002;padding:14px 18px;font-size:14px;pointer-events:auto;background:#ffd45a;color:#342100}
+#ranking{position:fixed;inset:0;z-index:1100;pointer-events:auto;display:none;align-items:center;justify-content:center;background:#020713ed;color:white;padding:14px}
+#rankPanel{width:min(520px,100%);max-height:92vh;overflow:auto;background:linear-gradient(160deg,#17294b,#091326);border:1px solid #80dfff88;border-radius:20px;padding:18px;box-shadow:0 12px 55px #000b}
+#rankPanel h2{text-align:center;color:#8fffe0;margin:4px 0 14px}
+#podium{display:flex;align-items:end;justify-content:center;gap:8px;margin:12px 0 18px}
+.pod{flex:1;text-align:center;border-radius:12px 12px 5px 5px;padding:10px 4px 12px;font-weight:bold;overflow:hidden;min-width:0}
+.pod small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pod.first{height:120px;background:linear-gradient(#f9d96a,#98651b);color:#241700}
+.pod.second{height:92px;background:linear-gradient(#e6edf5,#64788e);color:#101c2c}
+.pod.third{height:78px;background:linear-gradient(#d99a68,#704025);color:#261306}
+#rankList{font-size:13px}
+.rankRow{display:grid;grid-template-columns:42px 1fr auto;gap:8px;padding:8px;border-bottom:1px solid #ffffff20}
+.rankRow:nth-child(2),.rankRow:nth-child(3),.rankRow:nth-child(4){font-weight:bold;color:#ffe18a}
+#rankClose{display:block;margin:14px auto 0;background:#7fffd4}
+#rankNote{font-size:11px;color:#a9bdd9;text-align:center;margin-top:10px}
+
+#menuActions{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+#skinBtn{background:#8bb8ff;color:#08172c}
+#skins{position:fixed;inset:0;z-index:1100;pointer-events:auto;display:none;align-items:center;justify-content:center;background:#020713ee;color:white;padding:14px}
+#skinPanel{width:min(460px,100%);max-height:90vh;overflow:auto;background:linear-gradient(160deg,#17294b,#091326);border:1px solid #80dfff88;border-radius:20px;padding:18px}
+#skinPanel h2{text-align:center;color:#8fffe0;margin:4px 0 8px}
+#wallet{text-align:center;color:#ffdf72;margin:8px}
+#skinGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.skinCard{border:1px solid #ffffff44;border-radius:14px;padding:12px;background:#ffffff0d;text-align:center}
+.skinSwatch{height:48px;width:48px;border-radius:14px;margin:0 auto 8px;border:3px solid #ffffff88;box-shadow:0 0 18px #ffffff33}
+.skinCard strong{display:block;margin-bottom:5px}
+.skinCard small{display:block;color:#c5d5ee;margin-bottom:8px}
+.skinCard button{font-size:12px;padding:9px 12px;width:100%}
+#skinClose{display:block;margin:14px auto 0;background:#7fffd4}
+
+
+#modeChoices{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+#modeChoices button{font-size:12px;padding:12px 7px;background:#263e65;color:#fff;border:1px solid #7bdcff66}
+#modeChoices button.active{background:#6df5cb;color:#052019}
+#modeLabel{font-size:12px;color:#9feaff;margin:8px 0}
+/* acabamento visual */
+#brand{padding:9px 13px;border:1px solid #8beaff55;border-radius:14px;background:linear-gradient(110deg,#07162bdc,#123b55aa);box-shadow:0 0 22px #19c9ff22;backdrop-filter:blur(8px)}
+#score{padding:8px 12px;border:1px solid #8beaff66;border-radius:14px;background:#07162bd9;box-shadow:0 0 22px #19c9ff22;backdrop-filter:blur(8px);line-height:1.55}
+#help{border-color:#55ddff88;background:#071a30cc;box-shadow:0 0 18px #18bfff33;backdrop-filter:blur(8px)}
+#panel,#rankPanel,#skinPanel{box-shadow:0 0 0 1px #ffffff12,0 18px 65px #000c,0 0 35px #29cfff22}
+#panel h1{letter-spacing:1px;text-shadow:0 0 18px #52f5d588}
+button{box-shadow:0 5px 0 #1d8b79,0 0 18px #54f4d733;transition:transform .12s,filter .12s}
+button:active{transform:translateY(2px);filter:brightness(1.12)}
+#rankBtn{box-shadow:0 4px 0 #946c17,0 0 20px #ffd45a33}
+#accountGate{position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 15%,#183d63,#030817 70%);padding:18px;color:white}
+#accountPanel{width:min(420px,100%);max-height:94dvh;overflow:auto;background:linear-gradient(155deg,#172b50f5,#091326f7);border:1px solid #75eaff88;border-radius:23px;padding:24px;box-shadow:0 18px 65px #000c,0 0 35px #29cfff22;text-align:center}
+#accountPanel h1{color:#83ffe0;margin:0 0 8px;font-size:27px}
+#accountPanel p{color:#c8d8f2;line-height:1.45}
+#accountPanel label{display:block;text-align:left;font-size:12px;font-weight:bold;color:#bfeaff;margin:12px 0 5px}
+#accountPanel input{width:100%;border:1px solid #6e9fc7;border-radius:12px;padding:13px;background:#071329;color:white;font-size:16px;outline:none}
+#accountPanel input:focus{border-color:#70ffda;box-shadow:0 0 0 2px #70ffda33}
+#accountCreate{width:100%;margin-top:18px}
+#accountError{min-height:18px;color:#ff9eaa;font-size:12px;margin:10px 0 0}
+#accountInfo{color:#9eead9;font-size:12px;margin:8px 0}
+#profileBadge{display:inline-block;margin:8px auto 0;padding:6px 11px;border:1px solid #7cebdc88;border-radius:999px;background:#071a30;color:#a6fff0;font-size:12px;font-weight:800}
+#adminBtn{display:none;background:#bd9aff;color:#241044}#influencerBtn{display:none;background:#ff9bd0;color:#35112a}#adminBox{width:min(760px,100%);text-align:left}#adminBox h2,#adminBox>p{text-align:center}#adminTabs{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin:12px 0}#adminTabs button,.adminAction{font-size:12px!important;padding:10px 12px!important;background:#31466d;color:#fff}#adminTabs button.active{background:#b99aff;color:#201038} .adminSection{display:none;background:#ffffff0b;border:1px solid #ffffff18;border-radius:14px;padding:13px;margin:10px 0}.adminSection.active{display:block}.adminGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px}.adminStat{background:#08162c;border:1px solid #8edfff44;border-radius:12px;padding:12px}.adminStat b{display:block;font-size:22px;color:#8fffe0}.adminStat small{color:#bdcce5}.adminSection h3{margin:4px 0 10px;color:#a8eaff}.adminSection label{display:block;font-size:12px;color:#c8dcf5;margin:8px 0 4px}.adminSection textarea,.adminSection input,.adminSection select{width:100%;padding:11px;border-radius:10px;border:1px solid #8a9cc5;background:#071329;color:white;font-size:14px}.adminList{font-size:12px;line-height:1.65;background:#071329;border-radius:10px;padding:10px;margin-top:9px;max-height:170px;overflow:auto}.adminHint{font-size:11px;color:#ffd98b;line-height:1.45}.adminDanger{background:#a83e58!important;color:white!important}.adminGood{background:#4bd7ad!important;color:#052019!important}#influencerPanel{position:fixed;inset:0;z-index:1500;display:none;align-items:center;justify-content:center;background:#020713ee;padding:14px;color:white}#influencerBox{width:min(560px,100%);max-height:92dvh;overflow:auto;background:linear-gradient(155deg,#492344,#101326);border:1px solid #ff9bd099;border-radius:20px;padding:20px;text-align:center}#influencerBox input{width:100%;padding:12px;border-radius:10px;border:1px solid #d88ab8;background:#170d20;color:white;margin:6px 0 10px}
+#adminPanel{position:fixed;inset:0;z-index:1500;display:none;align-items:center;justify-content:center;background:#020713ee;padding:14px;color:white}
+#adminBox{width:min(440px,100%);max-height:90dvh;overflow:auto;background:linear-gradient(155deg,#202b52,#091326);border:1px solid #bd9aff99;border-radius:20px;padding:20px;text-align:center}
+#adminBox h2{color:#d7c0ff;margin:4px 0 10px}
+#adminBox input,#adminBox select{width:100%;padding:12px;border-radius:10px;border:1px solid #8a9cc5;background:#071329;color:white;margin:6px 0 10px;font-size:15px}
+#adminBox button{margin:5px;font-size:13px;padding:11px 15px}
+#adminStatus{font-size:12px;color:#a9e9dc;min-height:18px}
+#roleList{text-align:left;font-size:13px;line-height:1.7;margin:10px 0;padding:10px;background:#ffffff0b;border-radius:12px}
+.skinCard{background:linear-gradient(145deg,#ffffff16,#ffffff05);box-shadow:inset 0 1px #ffffff18}
+
+
+#settingsPanel{position:fixed;inset:0;z-index:1200;display:none;align-items:center;justify-content:center;padding:16px;background:#020713ed;color:#fff}#settingsBox{width:min(440px,100%);max-height:90vh;overflow:auto;background:linear-gradient(145deg,#15294b,#091326);border:1px solid #4b9acb;border-radius:20px;padding:22px;box-shadow:0 18px 60px #0009}#settingsBox h2{margin:0 0 8px;text-align:center;color:#8deaff}.settingRow{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:15px 4px;border-bottom:1px solid #ffffff22;font-size:16px}.settingRow input{width:22px;height:22px;accent-color:#24c9e8}.settingHint{margin:16px 0;padding:12px;border-radius:12px;background:#ffffff10;color:#c7d9ef;font-size:13px;line-height:1.5}#settingsBox button{width:100%;margin-top:10px}
+</style>
+</head>
+<body>
+<div id="accountGate"><div id="accountPanel"><h1>🌙 MOON RUNNER 3D</h1><p id="accountIntro">Crie sua conta para entrar no jogo!</p><form id="accountForm"><label for="accountName">Nome do jogador</label><input id="accountName" maxlength="24" autocomplete="name" placeholder="Digite seu nome" required><label for="accountNick">Apelido (único)</label><input id="accountNick" maxlength="18" autocomplete="nickname" placeholder="Escolha seu apelido" required><label for="accountPassword">Senha da conta</label><input id="accountPassword" type="password" minlength="6" autocomplete="new-password" placeholder="Crie uma senha (mín. 6 caracteres)" required><button id="accountCreate" type="submit">CRIAR CONTA E ENTRAR</button></form><div id="accountError" role="status"></div><div id="accountInfo">Uma conta neste dispositivo. Não compartilhe sua senha.</div><div id="profileBadge">PILOTO</div></div></div>
+<div id="hud"><div id="brand">🌙 MOON RUNNER</div><div id="score">PONTOS: <span id="points">0</span><br>🪙 <span id="coins">0</span></div><div id="runTimer"><span>⏱</span> <span id="timer">00:00.0</span></div><div id="distanceHud">📏 <span id="meters">0</span> m</div><div id="help">Deslize ← → para trocar de pista · ↑ pular · ↓ abaixar</div></div>
+<div id="skins"><div id="skinPanel"><h2>👕 LOJA DE SKINS</h2><div id="wallet">Moedas disponíveis: <b id="walletCoins">0</b></div><div id="skinGrid"></div><button id="skinClose">VOLTAR</button></div></div>
+<div id="adminPanel"><div id="adminBox"><h2>👑 CENTRAL DE ADMINISTRAÇÃO</h2><p id="adminWelcome">Ferramentas de gestão do MOON RUNNER 3D</p><div id="adminTabs"><button class="active" data-tab="overview">📊 Visão geral</button><button data-tab="devcommands" id="devCommandsTab">👑 Comandos DEV</button><button data-tab="players">👥 Jogadores e cargos</button><button data-tab="moderation">🛡️ Moderação</button><button data-tab="ranking">🏆 Ranking</button><button data-tab="gameconfig">⚙️ Jogo</button><button data-tab="news">📢 Avisos</button><button data-tab="events">🎉 Eventos</button><button data-tab="stats">📈 Estatísticas</button><button data-tab="activity">📜 Atividade</button></div><section class="adminSection active" id="tab-overview"><h3>Resumo do dispositivo</h3><div class="adminGrid"><div class="adminStat"><b id="statRoleCount">0</b><small>Cargos especiais</small></div><div class="adminStat"><b id="statBans">0</b><small>Suspensões locais</small></div><div class="adminStat"><b id="statReports">0</b><small>Registros de moderação</small></div><div class="adminStat"><b id="statCoins">0</b><small>Moedas neste perfil</small></div></div><p class="adminHint">Os números representam apenas os dados salvos neste navegador.</p></section><section class="adminSection" id="tab-devcommands"><h3>👑 Central de comandos do Developer</h3>
+<p class="adminHint">Comandos administrativos deste dispositivo.</p>
+<label for="devCoinAmount">Quantidade de moedas para adicionar à carteira atual</label>
+<input id="devCoinAmount" type="number" min="1" max="100000" value="100" inputmode="numeric">
+<button id="devGiveCoins" class="adminAction adminGood">🪙 ADICIONAR MOEDAS</button>
+<div class="adminGrid"><div class="adminStat"><b id="devCurrentMultiplier">1x</b><small>Multiplicador de moedas</small></div><div class="adminStat"><b id="devCurrentWallet">0</b><small>Saldo atual</small></div></div>
+<button id="devTenX" class="adminAction">🚀 ATIVAR BÔNUS 10x</button>
+<button id="devResetBonus" class="adminAction">↩️ VOLTAR PARA 1x</button>
+<div id="devCommandStatus" class="adminList" role="status">Pronto para receber comandos.</div>
+</section>
+<section class="adminSection" id="tab-players"><h3>Gerenciar cargos</h3><p class="adminHint">Hierarquia: DEVELOPER (controle total) → ADM (moderação) → INFLUENCER (divulgação) → PILOTO. Apenas Developer altera cargos e configurações gerais.</p><label>Apelido do jogador</label><input id="roleNick" maxlength="18" placeholder="Digite o apelido"><label>Novo cargo</label><select id="roleChoice"><option value="player">Jogador</option><option value="influencer">Influencer</option><option value="developer">Developer</option><option value="admin">ADM</option></select><label>Nome personalizado do cargo (opcional)</label><input id="roleCustomName" maxlength="22" placeholder="Ex.: Capitão da Lua"><p class="adminHint">O nome personalizado aparece no perfil e na lista de cargos. Deixe vazio para usar o nome padrão.</p><button id="roleApply" class="adminGood">APLICAR CARGO</button><div id="roleList" class="adminList"></div><p class="adminHint">Somente Developer pode alterar cargos. Developer é o cargo máximo e não pode ser removido por este painel.</p></section><section class="adminSection" id="tab-moderation"><h3>🛡️ Olá, ADM! Vamos cuidar da comunidade?</h3><p class="adminHint">Use as ferramentas de moderação com responsabilidade.</p><h3>Moderação de jogadores</h3><label>Apelido</label><input id="modNick" maxlength="18" placeholder="Apelido do jogador"><label>Motivo / observação</label><input id="modReason" maxlength="120" placeholder="Explique o motivo"><div><button id="warnPlayer" class="adminAction">⚠️ Registrar aviso</button><button id="banPlayer" class="adminAction adminDanger">⛔ Suspender neste dispositivo</button><button id="unbanPlayer" class="adminAction">↩️ Remover suspensão</button></div><div id="moderationList" class="adminList"></div><p class="adminHint">A suspensão é apenas um registro local e não bloqueia a conta em outros aparelhos.</p></section><section class="adminSection" id="tab-ranking"><h3>🏆 Controle do ranking</h3><p class="adminHint">Developer: controle completo dos quatro rankings. ADM: pode corrigir o próprio tempo (até 5 minutos de diferença) e remover registros fora do Top 3. Essa aba fica disponível na Central de Administração para os dois cargos.</p><label>Modo do ranking</label><select id="rankManageMode"><option value="normal">Normal</option><option value="nocoin">No Coin</option><option value="ranked">Ranqueada</option><option value="ranked_nocoin">Ranqueada No Coin</option></select><label>Apelido do jogador</label><input id="rankManageNick" maxlength="18" placeholder="Apelido exatamente como aparece"><label>Novo tempo (segundos)</label><input id="rankManageTime" type="number" min="0" max="999999" step="0.1" placeholder="Ex.: 125.5"><label>Posição desejada</label><select id="rankManagePosition"><option value="1">Top 1</option><option value="2">Top 2</option><option value="3">Top 3</option><option value="4">Top 4</option><option value="5">Top 5</option><option value="10">Top 10</option><option value="100">Final da lista</option></select><button id="rankManageSave" class="adminAction adminGood">💾 SALVAR TEMPO E POSIÇÃO</button><button id="rankManageRemove" class="adminAction adminDanger">🗑️ REMOVER DO RANKING</button><div id="rankManageList" class="adminList"></div><p id="rankManageStatus" class="adminHint" role="status"></p></section><section class="adminSection" id="tab-gameconfig"><h3>Configurações administrativas</h3><label>Mensagem no menu</label><input id="adminAnnouncementInput" maxlength="140" placeholder="Mensagem que aparece no menu"><button id="saveAnnouncement" class="adminAction adminGood">SALVAR AVISO</button><label>Multiplicador de moedas</label><select id="coinMultiplier"><option value="1">Normal (1x)</option><option value="2">Bônus (2x)</option><option value="3">Evento (3x)</option><option value="10">Super bônus (10x)</option></select><button id="saveMultiplier" class="adminAction">SALVAR CONFIGURAÇÃO</button><div id="configStatus" class="adminList"></div><p class="adminHint">Configuração local: altera as moedas coletadas neste navegador.</p></section><section class="adminSection" id="tab-news"><h3>Central de avisos</h3><div id="announcementView" class="adminList">Nenhum aviso publicado.</div><button id="clearAnnouncement" class="adminAction">APAGAR AVISO</button></section><section class="adminSection" id="tab-events"><h3>🎉 Central de eventos</h3><p class="adminHint">Crie eventos locais com recompensa em moedas. Developer e ADM podem gerenciar eventos neste dispositivo.</p><label for="eventTitle">Nome do evento</label><input id="eventTitle" maxlength="48" placeholder="Ex.: Desafio da Lua Cheia"><label for="eventDescription">Descrição</label><input id="eventDescription" maxlength="120" placeholder="Como os jogadores participam?"><label for="eventReward">Recompensa em moedas</label><input id="eventReward" type="number" min="0" max="100000" value="100"><label for="eventDays">Duração (dias)</label><input id="eventDays" type="number" min="1" max="30" value="1"><button id="createLocalEvent" class="adminAction adminGood">➕ CRIAR EVENTO</button><div id="eventStatus" class="adminList">Nenhum evento criado.</div><p class="adminHint">Evento local: aparece apenas neste navegador. Não anuncia nem sincroniza com outros jogadores.</p></section>
+<section class="adminSection" id="tab-stats"><h3>📈 Estatísticas do jogo</h3><div class="adminGrid"><div class="adminStat"><b id="totalKnownPlayers">0</b><small>Apelidos registrados neste dispositivo</small></div><div class="adminStat"><b id="totalPromoCodes">0</b><small>Códigos criados</small></div><div class="adminStat"><b id="totalCodeRedemptions">0</b><small>Resgates registrados</small></div><div class="adminStat"><b id="totalModActions">0</b><small>Ações de moderação</small></div></div><button id="refreshLocalStats" class="adminAction">🔄 ATUALIZAR ESTATÍSTICAS</button><p class="adminHint">Os dados são locais e não representam jogadores conectados em tempo real.</p></section>
+<section class="adminSection" id="tab-activity"><h3>Histórico de ações</h3><div id="activityList" class="adminList">Nenhuma ação registrada.</div><button id="clearActivity" class="adminAction">LIMPAR HISTÓRICO</button></section><div id="adminStatus"></div><p class="adminHint">Protótipo local: cargos, avisos e moderação só funcionam neste navegador. Para segurança real, precisamos de servidor e validação de permissões no backend.</p><button id="adminClose" class="adminAction">VOLTAR AO JOGO</button></div></div><div id="influencerPanel"><div id="influencerBox"><h2>⭐ CENTRAL DO INFLUENCER</h2><p id="influencerHello">Olá, criador!</p><div class="adminGrid"><div class="adminStat"><b id="influencerCode">MOON</b><small>Seu código de divulgação</small></div><div class="adminStat"><b id="influencerReward">0</b><small>Resgates registrados</small></div></div><h3>🎟️ Criar código de recompensa ou skin</h3>
+<label for="promoCodeInput">Nome do código</label><input id="promoCodeInput" maxlength="16" placeholder="EX: LUA10" autocomplete="off">
+<label for="promoCodeType">Tipo de recompensa</label><select id="promoCodeType" class="adminAction" style="width:100%;margin:5px 0 10px"><option value="coins">🪙 Moedas</option><option value="skin">🎨 Desbloquear skin</option></select>
+<div id="promoCoinFields"><label for="promoRewardInput">Recompensa em moedas</label><input id="promoRewardInput" type="number" min="1" max="10000" value="100" inputmode="numeric"></div>
+<div id="promoSkinFields" style="display:none"><label for="promoSkinSelect">Skin para desbloquear</label><select id="promoSkinSelect" class="adminAction" style="width:100%;margin:5px 0 10px"><option value="azul">Gelo Cósmico</option><option value="vermelho">Chama Solar</option><option value="roxo">Nebulosa</option><option value="dourado">Lenda Dourada</option></select></div>
+<label for="promoMaxUses">Limite de resgates (0 = ilimitado)</label><input id="promoMaxUses" type="number" min="0" max="100000" value="50" inputmode="numeric">
+<label for="promoExpiryDays">Validade em dias (0 = sem validade)</label><input id="promoExpiryDays" type="number" min="0" max="3650" value="0" inputmode="numeric">
+<button id="createPromoCode" class="adminAction">✨ CRIAR CÓDIGO</button>
+<div id="promoCodeStatus" class="adminList" role="status">Nenhum código criado ainda.</div>
+<h3>Benefícios e ferramentas</h3><p>⭐ Selo de Influencer no perfil</p><p>🎨 Acesso às novidades de skins e eventos</p><p>📣 Código personalizado para divulgar o jogo</p><p>📈 Área para acompanhar resultados quando o jogo tiver servidor online</p><p class="adminHint">As estatísticas de visitas e recompensas reais precisam de integração online; esta versão mostra apenas o painel local.</p><button id="influencerClose" class="adminAction">VOLTAR AO JOGO</button></div></div><div id="redeemPanel" style="position:fixed;inset:0;z-index:1600;display:none;align-items:center;justify-content:center;background:#020713ee;padding:14px;color:white"><div style="width:min(420px,100%);background:linear-gradient(155deg,#18385a,#101326);border:1px solid #65dcff;border-radius:20px;padding:22px;text-align:center"><h2>🎟️ RESGATAR CÓDIGO</h2><p>Digite um código promocional para receber moedas.</p><input id="redeemCodeInput" maxlength="16" placeholder="EX: LUA10" autocomplete="off" style="width:100%;padding:13px;border-radius:10px;border:1px solid #65dcff;background:#071226;color:white;font-size:18px;text-align:center;text-transform:uppercase"><p id="redeemCodeStatus" role="status" style="min-height:24px;color:#bdefff"></p><button id="redeemCodeSubmit">🎁 RESGATAR</button> <button id="redeemCodeClose" style="background:#31466d;color:white">VOLTAR</button></div></div>
+<div id="settingsPanel" role="dialog" aria-modal="true" aria-label="Configurações do jogo"><div id="settingsBox"><h2>⚙️ CONFIGURAÇÕES</h2><p>Personalize sua corrida.</p><label class="settingRow"><span>🔊 Efeitos sonoros</span><input id="soundToggle" type="checkbox" checked></label><label class="settingRow"><span>📳 Vibração no celular</span><input id="vibrationToggle" type="checkbox"></label><label class="settingRow"><span>🚀 Desempenho gráfico</span><select id="performanceMode" aria-label="Desempenho gráfico"><option value="auto">Automático (recomendado)</option><option value="performance">Alto desempenho (mais FPS)</option><option value="balanced">Equilibrado</option><option value="quality">Gráficos melhores</option></select></label><div id="performanceHint" class="settingHint" aria-live="polite">O modo automático ajusta os gráficos para manter a corrida fluida.</div><div class="settingHint">Controles: deslize para os lados para trocar de pista, para cima para pular e para baixo para agachar. No PC: setas ou A/D, W para pular e S para agachar.</div><button id="settingsClose">VOLTAR AO MENU</button></div></div>
+<div id="ranking"><div id="rankPanel"><h2>🏆 HALL DOS CAMPEÕES</h2><div id="podium"></div><div id="rankList"></div><div id="rankNote">Ranking automático: maior tempo de sobrevivência fica no topo. Recordes salvos neste navegador; ranking mundial exige servidor online.</div><button id="rankClose">FECHAR</button></div></div>
+<div id="overlay"><div id="panel"><h1>MOON RUNNER 3D</h1><p>Corra pela Lua, desvie dos obstáculos e pegue moedas!</p><p>Deslize o dedo para os lados para mudar de pista. Para pular, deslize para cima. Para abaixar, deslize para baixo.</p><div id="modeLabel">ESCOLHA O MODO</div><div id="modeChoices"><button data-mode="normal" class="active">🏃 NORMAL</button><button data-mode="nocoin">🚫 NO COIN</button><button data-mode="ranked">🏆 RANQUEADA</button><button data-mode="ranked_nocoin">🏆 RANQUEADA NO COIN</button></div><div id="menuActions"><button id="start">JOGAR</button><button id="skinBtn">👕 SKINS</button><button id="rankBtn">🏆 RANKING</button><button id="settingsBtn">⚙️ CONFIGURAÇÕES</button><button id="redeemCodeBtn">🎟️ CÓDIGOS</button><button id="adminBtn">🛠️ PAINEL ADMINISTRATIVO</button><button id="influencerBtn">⭐ PAINEL INFLUENCER</button></div><div id="runResult" style="display:none;margin:14px 0;padding:13px;border:1px solid #54cbe8;border-radius:14px;background:#071a30"><b style="color:#8deaff">📊 RESULTADO DA CORRIDA</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"><div>⏱️ Tempo<br><strong id="resultTime">00:00.0</strong></div><div>📏 Distância<br><strong id="resultMeters">0 m</strong></div><div>⭐ Pontos<br><strong id="resultPoints">0</strong></div><div>🪙 Moedas<br><strong id="resultCoins">0</strong></div></div><button id="resultRanking" style="margin-top:12px">🏆 VER RANKING</button></div><p id="small">No computador: setas do teclado e espaço.</p></div></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+(()=>{
+const overlay=document.getElementById('overlay'), startBtn=document.getElementById('start');
+ document.getElementById('runTimer').style.display='block';
+// Cadastro local inicial. Para nomes únicos entre todos os jogadores e cargos seguros,
+// conecte este fluxo a um backend (Supabase/Firebase); localStorage só vale neste dispositivo.
+const accountGate=document.getElementById('accountGate');
+const accountForm=document.getElementById('accountForm');
+const accountError=document.getElementById('accountError');
+const accountKey='moonRunnerAccountV1';
+const roleStoreKey='moonRunnerRolesV1';
+const roleLabels={player:'PILOTO',admin:'🛡️ ADM',developer:'👑 DEVELOPER',influencer:'⭐ INFLUENCER'};
+const roleNamesKey='moonRunnerRoleDisplayNamesV1';
+function readRoleNames(){try{return JSON.parse(localStorage.getItem(roleNamesKey)||'{}')}catch(e){return {}}}
+function roleDisplayName(nick,role){const custom=readRoleNames()[String(nick||'').toLocaleLowerCase('pt-BR')];return custom||roleLabels[role]||'PILOTO'}
+function isDeveloper(){return currentRole()==='developer'}
+function canModerate(){return isDeveloper()||currentRole()==='admin'}
+function migrateLegacyOwner(){const roles=readRoles();let changed=false;for(const [n,r] of Object.entries(roles)){if(r==='owner'){roles[n]='developer';changed=true}}if(changed)localStorage.setItem(roleStoreKey,JSON.stringify(roles));}
+function readRoles(){try{return JSON.parse(localStorage.getItem(roleStoreKey)||'{}')}catch(e){return {}}}
+function currentProfile(){try{return JSON.parse(localStorage.getItem(accountKey)||'null')}catch(e){return null}}
+function currentRole(){const p=currentProfile();if(!p)return 'player';return readRoles()[String(p.nick||'').toLocaleLowerCase('pt-BR')]||p.role||'player'}
+function refreshRoleUI(){
+ const p=currentProfile(), role=currentRole(), badge=document.getElementById('profileBadge');
+ if(badge)badge.textContent=roleDisplayName(p&&p.nick,role);
+ const admin=document.getElementById('adminBtn');
+ if(admin)admin.style.display=(role==='developer'||role==='admin')?'inline-block':'none';
+ const inf=document.getElementById('influencerBtn');if(inf)inf.style.display=['influencer','admin','developer'].includes(role)?'inline-block':'none';
+}
+function renderRoleList(){
+ const box=document.getElementById('roleList'), roles=readRoles();const entries=Object.entries(roles);
+ const customNames=readRoleNames();box.innerHTML='<b>Cargos locais:</b><br>'+ (entries.length?entries.map(([n,r])=>escapeText(n)+' — '+escapeText(customNames[n]||roleLabels[r]||r)+(r==='developer'?' • Skin Developer':r==='admin'?' • Skin ADM':r==='influencer'?' • Skin Influencer':'')).join('<br>'):'Nenhum cargo especial cadastrado.');
+ const count=document.getElementById('statRoleCount');if(count)count.textContent=entries.filter(([n,r])=>r!=='player').length;
+}
+function readLocalList(key){try{return JSON.parse(localStorage.getItem(key)||'[]')}catch(e){return []}}
+function writeLocalList(key,list){localStorage.setItem(key,JSON.stringify(list))}
+function addAdminActivity(action){const list=readLocalList('moonRunnerAdminActivity');list.unshift({action,date:Date.now(),by:(currentProfile()||{}).nick||'Dono'});writeLocalList('moonRunnerAdminActivity',list.slice(0,40));renderAdminData()}
+function renderAdminData(){
+ const mods=readLocalList('moonRunnerModeration'),bans=mods.filter(x=>x.type==='suspensão'&&!x.cleared);
+ document.getElementById('statBans').textContent=bans.length;document.getElementById('statReports').textContent=mods.length;
+ document.getElementById('statCoins').textContent=Number(localStorage.getItem('moonRunnerBankCoins')||0);
+ const ml=document.getElementById('moderationList');ml.innerHTML=mods.length?mods.map(x=>'<div>• '+escapeText(x.type)+' — '+escapeText(x.nick)+'<br><small>'+escapeText(x.reason||'Sem motivo')+'</small></div>').join(''):'Nenhum registro de moderação.';
+ const a=readLocalList('moonRunnerAdminActivity');document.getElementById('activityList').innerHTML=a.length?a.map(x=>'<div>• '+escapeText(x.action)+' <small>('+escapeText(x.by)+')</small></div>').join(''):'Nenhuma ação registrada.';
+ const msg=localStorage.getItem('moonRunnerAdminAnnouncement')||'';document.getElementById('announcementView').textContent=msg||'Nenhum aviso publicado.';
+ document.getElementById('adminAnnouncementInput').value=msg;document.getElementById('coinMultiplier').value=localStorage.getItem('moonRunnerCoinMultiplier')||'1';
+}
+function openAdminTab(tab){document.querySelectorAll('.adminSection').forEach(x=>x.classList.toggle('active',x.id==='tab-'+tab));document.querySelectorAll('#adminTabs button').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));}
+
+
+// Recursos adicionais dos painéis: eventos locais e estatísticas.
+function readMoonEvents(){return readLocalList('moonRunnerLocalEventsV1')}
+function renderMoonEvents(){
+ const box=document.getElementById('eventStatus'); if(!box)return;
+ const list=readMoonEvents(), now=Date.now();
+ box.innerHTML=list.length?list.slice().reverse().map(ev=>{
+  const active=ev.active!==false && Number(ev.endsAt)>now;
+  const state=active?'ATIVO':(Number(ev.endsAt)<=now?'ENCERRADO':'DESATIVADO');
+  return '<div style="border-bottom:1px solid #ffffff22;padding:8px 0"><b>'+escapeText(ev.title)+'</b><br>'+escapeText(ev.description||'')+'<br><small>🪙 '+Number(ev.reward||0)+' moedas • '+state+' • termina '+new Date(ev.endsAt).toLocaleString('pt-BR')+'</small><br><button type="button" class="adminAction eventToggle" data-event="'+encodeURIComponent(ev.id)+'">'+(active?'⏸️ DESATIVAR':'▶️ ATIVAR')+'</button> <button type="button" class="adminAction adminDanger eventDelete" data-event="'+encodeURIComponent(ev.id)+'">🗑️ EXCLUIR</button></div>';
+ }).join(''):'Nenhum evento criado.';
+}
+function renderLocalStats(){
+ const known=readLocalList('moonRunnerKnownNames'),codes=readLocalList('moonRunnerInfluencerCodes'),redeemed=readLocalList('moonRunnerRedeemedCodesV1'),mods=readLocalList('moonRunnerModeration');
+ document.getElementById('totalKnownPlayers').textContent=known.length;
+ document.getElementById('totalPromoCodes').textContent=codes.length;
+ document.getElementById('totalCodeRedemptions').textContent=redeemed.length;
+ document.getElementById('totalModActions').textContent=mods.length;
+}
+document.getElementById('createLocalEvent').addEventListener('click',()=>{
+ if(!canModerate())return;
+ const title=document.getElementById('eventTitle').value.trim(),description=document.getElementById('eventDescription').value.trim();
+ const reward=Math.floor(Number(document.getElementById('eventReward').value)),days=Math.floor(Number(document.getElementById('eventDays').value));
+ const status=document.getElementById('eventStatus');
+ if(title.length<3){status.textContent='Digite um nome com pelo menos 3 caracteres.';return;}
+ if(!Number.isFinite(reward)||reward<0||reward>100000||!Number.isFinite(days)||days<1||days>30){status.textContent='Confira a recompensa e a duração (1 a 30 dias).';return;}
+ const list=readMoonEvents();list.push({id:'evt_'+Date.now(),title,description,reward,createdAt:Date.now(),endsAt:Date.now()+days*86400000,active:true,owner:(currentProfile()||{}).nick||'ADM'});
+ writeLocalList('moonRunnerLocalEventsV1',list);addAdminActivity('Criou evento local: '+title);renderMoonEvents();
+ document.getElementById('eventTitle').value='';document.getElementById('eventDescription').value='';status.insertAdjacentText('afterbegin','Evento criado. ');
+});
+document.getElementById('eventStatus').addEventListener('click',e=>{
+ const b=e.target.closest('button[data-event]');if(!b||!canModerate())return;
+ const id=decodeURIComponent(b.dataset.event||''),list=readMoonEvents(),idx=list.findIndex(x=>x.id===id);if(idx<0)return;
+ if(b.classList.contains('eventDelete')){list.splice(idx,1);addAdminActivity('Excluiu evento local '+id);}
+ else{list[idx].active=list[idx].active===false;addAdminActivity((list[idx].active?'Ativou':'Desativou')+' evento '+list[idx].title);}
+ writeLocalList('moonRunnerLocalEventsV1',list);renderMoonEvents();
+});
+document.getElementById('refreshLocalStats').addEventListener('click',renderLocalStats);
+const originalOpenAdminTab=openAdminTab;
+openAdminTab=function(tab){originalOpenAdminTab(tab);if(tab==='events')renderMoonEvents();if(tab==='stats')renderLocalStats();};
+
+
+const savedAccount=localStorage.getItem(accountKey);
+if(savedAccount){
+  accountGate.style.display='none';
+  try{
+    const p=JSON.parse(savedAccount);
+    const roles=readRoles();
+    const key=String(p.nick||'').toLocaleLowerCase('pt-BR');
+    if(key && !roles[key]){roles[key]='developer';localStorage.setItem(roleStoreKey,JSON.stringify(roles));}
+  }catch(e){}
+  refreshRoleUI();
+}
+else{overlay.style.display='none';}
+async function hashAccountPassword(password,salt){
+  const enc=new TextEncoder();
+  const key=await crypto.subtle.importKey('raw',enc.encode(password),'PBKDF2',false,['deriveBits']);
+  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode(salt),iterations:120000,hash:'SHA-256'},key,256);
+  return Array.from(new Uint8Array(bits),b=>b.toString(16).padStart(2,'0')).join('');
+}
+accountForm.addEventListener('submit',async e=>{
+  e.preventDefault();accountError.textContent='';
+  const name=document.getElementById('accountName').value.trim();
+  const nick=document.getElementById('accountNick').value.trim();
+  const password=document.getElementById('accountPassword').value;
+  if(name.length<2||nick.length<3){accountError.textContent='Nome precisa ter 2 caracteres e apelido 3.';return;}
+  if(password.length<6){accountError.textContent='A senha precisa ter pelo menos 6 caracteres.';return;}
+  if(localStorage.getItem(accountKey)){accountError.textContent='Este dispositivo já possui uma conta cadastrada.';return;}
+  // Impede duplicidade entre os perfis conhecidos neste navegador/dispositivo.
+  const normalizedNick=nick.toLocaleLowerCase('pt-BR');
+  const taken=JSON.parse(localStorage.getItem('moonRunnerKnownNames')||'[]');
+  if(taken.some(v=>v.toLocaleLowerCase('pt-BR')===normalizedNick)){accountError.textContent='Esse apelido já está em uso neste dispositivo. Escolha outro.';return;}
+  try{
+    const salt=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
+    const passwordHash=await hashAccountPassword(password,salt);
+    const profile={name,nick,salt,passwordHash,role:'player',createdAt:Date.now()};
+    localStorage.setItem(accountKey,JSON.stringify(profile));
+    taken.push(nick);localStorage.setItem('moonRunnerKnownNames',JSON.stringify(taken));
+    localStorage.setItem('moonRunnerNick',nick);
+    accountGate.style.display='none';overlay.style.display='flex';
+    document.getElementById('accountInfo').textContent='Conectado como '+nick;refreshRoleUI();
+  }catch(err){accountError.textContent='Não foi possível proteger a senha neste navegador. Abra o jogo em HTTPS ou em um servidor local.';}
+});
+
+ // Compatibilidade reforçada com toque em celulares: converte o toque no botão em click.
+ document.addEventListener('touchend',e=>{
+   const btn=e.target.closest && e.target.closest('button');
+   if(!btn || btn.disabled) return;
+   e.preventDefault();
+   e.stopPropagation();
+   btn.click();
+ },{capture:true,passive:false});
+if(!window.THREE){document.querySelector('#panel p').textContent='Não foi possível carregar o jogo. Confira sua internet e atualize a página.';return;}
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x090f28);scene.fog=new THREE.Fog(0x090f28,25,95);
+const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,150);camera.position.set(0,5.2,10.5);camera.lookAt(0,1.3,-3);
+const isMobileDevice=matchMedia('(pointer: coarse)').matches||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+const renderer=new THREE.WebGLRenderer({antialias:!isMobileDevice,alpha:false,powerPreference:'high-performance'});
+renderer.shadowMap.enabled=!isMobileDevice;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;document.body.appendChild(renderer.domElement);
+const performanceSelect=document.getElementById('performanceMode');
+const performanceHint=document.getElementById('performanceHint');
+let performanceMode=localStorage.getItem('moonRunnerPerformanceMode')||'auto';
+let autoPixelRatio=isMobileDevice?1:Math.min(devicePixelRatio,1.35);
+function applyPerformanceMode(mode){
+ performanceMode=mode;localStorage.setItem('moonRunnerPerformanceMode',mode);
+ const dpr=Math.max(0.75,Math.min(devicePixelRatio||1,2));
+ if(mode==='performance'){renderer.setPixelRatio(Math.min(dpr,isMobileDevice?0.85:1));renderer.shadowMap.enabled=false;performanceHint.textContent='Alto desempenho ativado: resolução reduzida e sombras desligadas para priorizar FPS.';}
+ else if(mode==='balanced'){renderer.setPixelRatio(Math.min(dpr,isMobileDevice?1:1.25));renderer.shadowMap.enabled=!isMobileDevice;performanceHint.textContent='Equilibrado: boa fluidez com qualidade visual moderada.';}
+ else if(mode==='quality'){renderer.setPixelRatio(Math.min(dpr,isMobileDevice?1.2:1.7));renderer.shadowMap.enabled=true;performanceHint.textContent='Gráficos melhores: mais detalhes, mas pode ficar mais pesado em celulares simples.';}
+ else {autoPixelRatio=Math.min(dpr,isMobileDevice?1:1.35);renderer.setPixelRatio(autoPixelRatio);renderer.shadowMap.enabled=!isMobileDevice;performanceHint.textContent='Automático: o jogo monitora a fluidez e ajusta a resolução quando necessário.';}
+ renderer.setSize(innerWidth,innerHeight,false);
+}
+performanceSelect.value=['auto','performance','balanced','quality'].includes(performanceMode)?performanceMode:'auto';
+applyPerformanceMode(performanceSelect.value);
+performanceSelect.addEventListener('change',()=>applyPerformanceMode(performanceSelect.value));
+scene.add(new THREE.HemisphereLight(0xb9d9ff,0x29213a,2.15));const cyanFill=new THREE.PointLight(0x24cfff,34,34);cyanFill.position.set(-5,5,-12);scene.add(cyanFill);const violetFill=new THREE.PointLight(0x875cff,25,30);violetFill.position.set(6,4,-30);scene.add(violetFill);const sun=new THREE.DirectionalLight(0xffffff,2.4);sun.position.set(-5,12,7);sun.castShadow=true;scene.add(sun);
+// Lua e estrelas
+const moon=new THREE.Mesh(new THREE.SphereGeometry(3,24,24),new THREE.MeshStandardMaterial({color:0x8ca5c9,emissive:0x243956,emissiveIntensity:.25}));moon.position.set(12,10,-48);scene.add(moon);
+const starGeo=new THREE.BufferGeometry(), starPos=[];for(let i=0;i<280;i++)starPos.push((Math.random()-.5)*100,Math.random()*35+3,-Math.random()*100);starGeo.setAttribute('position',new THREE.Float32BufferAttribute(starPos,3));scene.add(new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xffffff,size:.12})));
+const dustGeo=new THREE.BufferGeometry(),dustPos=[];for(let i=0;i<180;i++)dustPos.push((Math.random()-.5)*13,Math.random()*4+.2,-Math.random()*100);dustGeo.setAttribute('position',new THREE.Float32BufferAttribute(dustPos,3));const dustField=new THREE.Points(dustGeo,new THREE.PointsMaterial({color:0x8beaff,size:.055,transparent:true,opacity:.65}));scene.add(dustField);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(18,130),new THREE.MeshStandardMaterial({color:0x555d70,roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.set(0,-.08,-45);ground.receiveShadow=true;scene.add(ground);
+// Faixas de regolito, placas técnicas e cristais luminosos nas laterais
+const dustMat=new THREE.MeshStandardMaterial({color:0x78869c,roughness:1});
+for(let side of [-1,1])for(let i=0;i<22;i++){
+ const z=-i*5.8-3, x=side*(5.2+Math.random()*2.8), h=.35+Math.random()*1.2;
+ const b=new THREE.Mesh(new THREE.DodecahedronGeometry(.45+Math.random()*.45,0),dustMat);
+ b.position.set(x,h*.35,z);b.scale.y=.55+Math.random()*1.4;b.rotation.set(Math.random(),Math.random(),Math.random());b.castShadow=true;scene.add(b);
+ if(i%3===0){const crystal=new THREE.Mesh(new THREE.OctahedronGeometry(.42+Math.random()*.35),new THREE.MeshStandardMaterial({color:0x3ecfff,emissive:0x087da8,emissiveIntensity:1.25,metalness:.35,roughness:.22}));crystal.position.set(side*(5.7+Math.random()*2),.55,z-1);crystal.rotation.z=.25;scene.add(crystal)}
+}
+// Pequenos pontos de luz ao longo das pistas
+for(let z=-8;z>-125;z-=12)for(let x of [-3.72,3.72]){const lamp=new THREE.Mesh(new THREE.SphereGeometry(.075,10,8),new THREE.MeshBasicMaterial({color:0x58eaff}));lamp.position.set(x,.16,z);scene.add(lamp)}
+
+const lanes=[-2.4,0,2.4];for(let x of [-3.6,-1.2,1.2,3.6]){const line=new THREE.Mesh(new THREE.BoxGeometry(.045,.025,130),new THREE.MeshStandardMaterial({color:0x9db4d0,emissive:0x344b69}));line.position.set(x,.01,-45);scene.add(line)}
+// Montanhas laterais
+for(let side of [-1,1])for(let i=0;i<12;i++){let h=2+Math.random()*5;const m=new THREE.Mesh(new THREE.ConeGeometry(2+Math.random()*2,h,5),new THREE.MeshStandardMaterial({color:i%2?0x39445b:0x505b72,roughness:1}));m.position.set(side*(7+Math.random()*5),h/2-0.1,-i*10-5);scene.add(m)}
+// Robô lunar com silhueta arredondada e proporções mais naturais
+const robot=new THREE.Group();scene.add(robot);robot.position.set(0,0,3.2);
+// Proporção compacta e arredondada inspirada na referência enviada.
+robot.scale.set(1.12,.78,1.05);
+const green=new THREE.MeshStandardMaterial({color:0xf1f5f8,metalness:.38,roughness:.32});
+const dark=new THREE.MeshStandardMaterial({color:0x183d45,metalness:.68,roughness:.3});
+const black=new THREE.MeshStandardMaterial({color:0x101c2d,metalness:.5,roughness:.34});
+const eye=new THREE.MeshStandardMaterial({color:0x9effff,emissive:0x31dfff,emissiveIntensity:2.1,metalness:.25,roughness:.18});
+const trim=new THREE.MeshStandardMaterial({color:0xb7d8df,metalness:.82,roughness:.24});
+const glow=new THREE.MeshStandardMaterial({color:0x35eaff,emissive:0x00bfff,emissiveIntensity:1.8,metalness:.35,roughness:.2});
+function part(parent,geo,mat,pos){let o=new THREE.Mesh(geo,mat);o.position.set(...pos);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function ball(parent,mat,pos,scale){let o=part(parent,new THREE.SphereGeometry(1,24,18),mat,pos);o.scale.set(...scale);return o}
+function bar(parent,mat,pos,r1,r2,h){let o=part(parent,new THREE.CylinderGeometry(r1,r2,h,16),mat,pos);return o}
+// Tronco ovalado, com placas curvas em vez de blocos quadrados
+ball(robot,green,[0,1.78,0],[.51,.58,.34]);
+ball(robot,dark,[0,2.18,0],[.43,.14,.35]);
+ball(robot,dark,[0,1.34,0],[.4,.13,.32]);
+ball(robot,green,[0,1.78,.265],[.37,.34,.105]);
+// Reator circular embutido no peito
+part(robot,new THREE.CylinderGeometry(.22,.22,.075,32),trim,[0,1.83,.365]).rotation.x=Math.PI/2;
+part(robot,new THREE.CylinderGeometry(.155,.155,.08,32),glow,[0,1.83,.415]).rotation.x=Math.PI/2;
+ball(robot,eye,[0,1.83,.46],[.07,.07,.035]);
+for(let x of [-.31,.31]){ball(robot,trim,[x,2.06,.29],[.045,.045,.025]);ball(robot,trim,[x,1.48,.29],[.04,.04,.025])}
+// Pescoço e cabeça arredondada com visor panorâmico
+bar(robot,dark,[0,2.36,0],.17,.19,.22);
+ball(robot,green,[0,2.78,0],[.43,.36,.36]);
+ball(robot,black,[0,2.79,.285],[.34,.19,.105]);
+ball(robot,eye,[-.145,2.81,.37],[.105,.075,.045]);ball(robot,eye,[.145,2.81,.37],[.105,.075,.045]);
+ball(robot,trim,[0,2.62,.36],[.12,.025,.025]);
+for(let x of [-.4,.4]){ball(robot,dark,[x,2.78,0],[.13,.18,.17]);ball(robot,trim,[x*1.1,2.78,0],[.045,.085,.07])}
+bar(robot,trim,[0,3.14,0],.035,.05,.14);ball(robot,glow,[0,3.24,0],[.085,.085,.085]);
+// Ombros, braços e mãos com juntas esféricas e segmentos cilíndricos
+const arms=[],legs=[];
+for(let side of [-1,1]){
+ ball(robot,dark,[side*.53,2.1,0],[.2,.22,.22]);ball(robot,trim,[side*.53,2.1,.17],[.085,.085,.04]);
+ let a=new THREE.Group();a.position.set(side*.58,2.04,0);robot.add(a);
+ bar(a,green,[0,-.25,0],.145,.17,.42);
+ ball(a,dark,[0,-.49,0],[.16,.16,.17]);
+ bar(a,dark,[0,-.72,0],.12,.14,.38);
+ ball(a,green,[0,-.97,.015],[.18,.12,.18]);
+ for(let k=-1;k<=1;k++)bar(a,trim,[k*.085,-1.09,.12],.025,.03,.13);
+ arms.push(a);
+ ball(robot,dark,[side*.25,1.08,0],[.17,.17,.18]);
+ let l=new THREE.Group();l.position.set(side*.25,1.05,0);robot.add(l);
+ bar(l,green,[0,-.23,0],.17,.16,.4);
+ ball(l,dark,[0,-.46,0],[.16,.15,.17]);
+ bar(l,dark,[0,-.64,0],.135,.12,.3);
+ ball(l,black,[0,-.85,.13],[.23,.12,.32]);
+ ball(l,trim,[0,-.78,.39],[.17,.025,.035]);
+ legs.push(l);
+}
+
+// Todas as skins usam exatamente o mesmo corpo e silhueta do Robô Lunar.
+// Os grupos abaixo só acrescentam pequenos detalhes colados à superfície, sem peças salientes.
+const skinDetails={};
+function makeSkinGroup(id){const g=new THREE.Group();g.name='skin-'+id;robot.add(g);skinDetails[id]=g;return g}
+function detailMat(color,emissive=0x000000,metalness=.35,roughness=.28){return new THREE.MeshStandardMaterial({color,emissive,emissiveIntensity:emissive?1.15:0,metalness,roughness})}
+function detailBall(g,mat,pos,scale){return ball(g,mat,pos,scale)}
+function detailPart(g,geo,mat,pos){return part(g,geo,mat,pos)}
+// Robô Lunar: pequenas luzes e filetes prateados, sem alterar o formato.
+{
+ const g=makeSkinGroup('verde'), silver=detailMat(0xdce7ee,0x253b4a,.8,.22), cyan=detailMat(0x54eaff,0x00bfff,.35,.18);
+ for(const x of [-.29,.29]){detailBall(g,silver,[x,1.72,.315],[.075,.105,.018]);detailBall(g,cyan,[x,1.72,.337],[.025,.03,.012])}
+ detailBall(g,silver,[0,2.98,.08],[.07,.025,.07]);
+}
+// Gelo Cósmico: desenhos de flocos e linhas azuis discretas sobre o mesmo corpo.
+{
+ const g=makeSkinGroup('azul'), ice=detailMat(0x9cecff,0x168fc4,.42,.16), deep=detailMat(0x287dbb,0x07527b,.55,.2);
+ for(const x of [-1,1]){
+  detailPart(g,new THREE.OctahedronGeometry(.065,0),ice,[x*.36,2.12,.27]);
+  detailBall(g,deep,[x*.39,1.58,.30],[.035,.09,.018]);
+ }
+ detailPart(g,new THREE.OctahedronGeometry(.085,0),ice,[0,1.83,.475]);
+}
+// Chama Solar: marcas de energia e pequenos emblemas, sem chamas projetadas.
+{
+ const g=makeSkinGroup('vermelho'), fire=detailMat(0xff7a28,0xff3b00,.38,.2), gold=detailMat(0xffd05a,0xff7a00,.62,.22);
+ for(const x of [-1,1]){
+  detailBall(g,fire,[x*.37,2.12,.28],[.055,.075,.018]);
+  detailBall(g,gold,[x*.39,1.58,.30],[.035,.10,.018]);
+ }
+ detailBall(g,gold,[0,1.83,.475],[.09,.09,.025]);
+}
+// Nebulosa: estrelas pequenas e pontos roxos na carcaça.
+{
+ const g=makeSkinGroup('roxo'), purple=detailMat(0x7544c7,0x371078,.65,.2), star=detailMat(0xe5c8ff,0x9c43ff,.25,.18);
+ for(const [x,y,z] of [[-.25,2.05,.32],[.25,1.55,.32],[-.34,2.35,.2],[.34,1.95,.29],[0,1.48,.34]]){
+  detailPart(g,new THREE.OctahedronGeometry(.035,0),star,[x,y,z]);
+ }
+ detailBall(g,purple,[0,1.83,.475],[.11,.11,.02]);
+}
+// Lenda Dourada: filetes dourados e emblema central discreto.
+{
+ const g=makeSkinGroup('dourado'), gold=detailMat(0xffc83d,0x8c4b00,.82,.18), light=detailMat(0xffed9a,0x9b6500,.72,.2);
+ for(const x of [-1,1]){
+  detailBall(g,gold,[x*.38,2.12,.29],[.065,.09,.02]);
+  detailBall(g,light,[x*.39,1.58,.30],[.04,.1,.02]);
+ }
+ detailBall(g,light,[0,1.83,.475],[.12,.12,.025]);
+}
+// Skins especiais de cargo: mesma silhueta do robô, liberadas automaticamente pelo cargo.
+{
+ const g=makeSkinGroup('skin_developer'),mat=detailMat(0x54f5ff,0x007dff,.82,.16),white=detailMat(0xf4ffff,0x6beeff,.5,.2);
+ for(const x of [-1,1]){detailBall(g,mat,[x*.38,2.12,.30],[.075,.11,.025]);detailPart(g,new THREE.BoxGeometry(.12,.48,.035),mat,[x*.39,1.77,.31]);}
+ detailPart(g,new THREE.OctahedronGeometry(.15,0),white,[0,1.83,.49]);detailBall(g,mat,[0,2.98,.08],[.12,.045,.12]);
+}
+{
+ const g=makeSkinGroup('skin_admin'),mat=detailMat(0xb58cff,0x6d2bff,.72,.2),silver=detailMat(0xe8ddff,0x4d2b85,.65,.22);
+ for(const x of [-1,1]){detailBall(g,mat,[x*.38,2.12,.30],[.075,.11,.025]);detailPart(g,new THREE.BoxGeometry(.10,.42,.035),silver,[x*.39,1.76,.31]);}
+ detailPart(g,new THREE.BoxGeometry(.22,.22,.04),mat,[0,1.83,.49]);detailPart(g,new THREE.BoxGeometry(.07,.16,.045),silver,[0,1.83,.52]);
+}
+{
+ const g=makeSkinGroup('skin_influencer'),mat=detailMat(0xff83c8,0xff278e,.55,.2),gold=detailMat(0xffdf79,0xa85a00,.72,.18);
+ for(const x of [-1,1]){detailBall(g,mat,[x*.38,2.12,.30],[.075,.11,.025]);detailBall(g,gold,[x*.39,1.58,.31],[.045,.10,.025]);}
+ detailPart(g,new THREE.OctahedronGeometry(.14,0),gold,[0,1.83,.49]);detailBall(g,mat,[0,2.98,.08],[.10,.04,.10]);
+}
+const skinOptions=[
+ {id:'verde',name:'Robô Lunar',color:0xe8f0f2,cost:0},
+ {id:'azul',name:'Gelo Cósmico',color:0x8ed9f4,cost:100},
+ {id:'vermelho',name:'Chama Solar',color:0xc94d43,cost:250},
+ {id:'roxo',name:'Nebulosa',color:0x8063b8,cost:500},
+ {id:'dourado',name:'Lenda Dourada',color:0xd8b45c,cost:1000},
+ {id:'skin_developer',name:'👑 Skin Developer',color:0xe3f2f4,cost:0,roleOnly:'developer'},
+ {id:'skin_admin',name:'🛡️ Skin ADM',color:0x8c83a8,cost:0,roleOnly:'admin'},
+ {id:'skin_influencer',name:'⭐ Skin Influencer',color:0xd987aa,cost:0,roleOnly:'influencer'}
+];
+let bankCoins=Number(localStorage.getItem('moonRunnerBankCoins')||0);
+let selectedSkin=localStorage.getItem('moonRunnerSkin')||'verde';
+function canUseRoleSkin(skin){
+ const role=currentRole();
+ if(!skin.roleOnly)return true;
+ if(role==='developer')return ['developer','admin','influencer'].includes(skin.roleOnly);
+ if(role==='admin')return ['admin','influencer'].includes(skin.roleOnly);
+ return role===skin.roleOnly;
+}
+// Paletas completas: cada skin altera a carcaça, juntas, placas metálicas e iluminação.
+const skinPalettes={
+ verde:{body:0xe8f0f2,dark:0x243744,trim:0x9ebfc8,glow:0x32d8e8,eye:0x9fffff,metal:.48,rough:.27},
+ azul:{body:0x8ed9f4,dark:0x123c60,trim:0xc5e8f4,glow:0x28bfff,eye:0xd8fbff,metal:.62,rough:.22},
+ vermelho:{body:0xc94d43,dark:0x351d29,trim:0xe6a078,glow:0xff682f,eye:0xffd0a1,metal:.58,rough:.25},
+ roxo:{body:0x8063b8,dark:0x2d2147,trim:0xc7b3e8,glow:0xb66cff,eye:0xf0dcff,metal:.61,rough:.23},
+ dourado:{body:0xd8b45c,dark:0x49351e,trim:0xf5d99a,glow:0xffb52e,eye:0xfff0bd,metal:.78,rough:.2},
+ skin_developer:{body:0xe3f2f4,dark:0x172b3d,trim:0x75dce9,glow:0x00dfff,eye:0xbaffff,metal:.82,rough:.18},
+ skin_admin:{body:0x8c83a8,dark:0x29263d,trim:0xd2c5ed,glow:0x9868ff,eye:0xe6d9ff,metal:.76,rough:.2},
+ skin_influencer:{body:0xd987aa,dark:0x432238,trim:0xf4c58a,glow:0xff62ad,eye:0xffe2ef,metal:.66,rough:.22}
+};
+// Pequenos reforços de armadura e parafusos dão acabamento mais realista sem mudar a silhueta.
+function addSkinFinish(id,p){
+ const g=skinDetails[id]; if(!g||g.userData.finishAdded)return;
+ g.userData.finishAdded=true;
+ const plate=detailMat(p.body,0x000000,p.metal,p.rough), edge=detailMat(p.trim,0x000000,.84,.2), light=detailMat(p.glow,p.glow,.55,.18);
+ for(const side of [-1,1]){
+  detailPart(g,new THREE.BoxGeometry(.20,.34,.035),plate,[side*.47,2.08,.245]);
+  detailBall(g,edge,[side*.47,2.08,.268],[.025,.025,.012]);
+  detailPart(g,new THREE.BoxGeometry(.075,.30,.045),edge,[side*.60,1.78,.12]);
+  detailBall(g,light,[side*.39,1.42,.30],[.045,.035,.018]);
+  detailPart(g,new THREE.BoxGeometry(.22,.055,.045),edge,[side*.25,.64,.22]);
+ }
+ detailPart(g,new THREE.TorusGeometry(.205,.018,8,28),edge,[0,1.83,.415]).rotation.x=Math.PI/2;
+ for(const x of [-.12,.12])detailBall(g,edge,[x,2.51,.29],[.018,.018,.012]);
+}
+Object.entries(skinPalettes).forEach(([id,p])=>addSkinFinish(id,p));
+function applySkin(){
+ let skin=skinOptions.find(s=>s.id===selectedSkin)||skinOptions[0];
+ if(skin.roleOnly&&!canUseRoleSkin(skin)){skin=skinOptions[0];selectedSkin=skin.id;localStorage.setItem('moonRunnerSkin',selectedSkin)}
+ const p=skinPalettes[skin.id]||skinPalettes.verde;
+ green.color.setHex(p.body); dark.color.setHex(p.dark); trim.color.setHex(p.trim); glow.color.setHex(p.glow); eye.color.setHex(p.eye);
+ glow.emissive.setHex(p.glow); eye.emissive.setHex(p.glow);
+ green.metalness=p.metal;green.roughness=p.rough;dark.metalness=Math.min(.9,p.metal+.12);dark.roughness=Math.min(.5,p.rough+.08);
+ trim.metalness=Math.min(.95,p.metal+.2);trim.roughness=Math.max(.16,p.rough-.04);
+ Object.entries(skinDetails).forEach(([id,g])=>g.visible=id===skin.id);
+}
+applySkin();
+function renderSkins(){
+ const grid=document.getElementById('skinGrid');grid.innerHTML='';
+ document.getElementById('walletCoins').textContent=bankCoins;
+ skinOptions.forEach(s=>{
+  const roleAllowed=canUseRoleSkin(s);
+  const owned=s.roleOnly?roleAllowed:(s.cost===0||JSON.parse(localStorage.getItem('moonRunnerOwnedSkins')||'["verde"]').includes(s.id));
+  const card=document.createElement('div');card.className='skinCard';
+  const sw=document.createElement('div');sw.className='skinSwatch';sw.style.background='#'+s.color.toString(16).padStart(6,'0');card.appendChild(sw);
+  const name=document.createElement('strong');name.textContent=s.name;card.appendChild(name);
+  const cost=document.createElement('small');cost.textContent=s.roleOnly?(roleAllowed?(s.roleOnly==='developer'?'Disponível para Developer':s.roleOnly==='admin'?'Disponível para ADM e Developer':'Disponível para Influencer, ADM e Developer'):'🔒 Exclusiva: '+(roleLabels[s.roleOnly]||s.roleOnly)):(s.cost===0?'Grátis':(owned?'Desbloqueada':'🪙 '+s.cost+' moedas'));card.appendChild(cost);
+  const btn=document.createElement('button');btn.textContent=selectedSkin===s.id?'EQUIPADA':(owned?'EQUIPAR':(s.roleOnly?'CARGO NECESSÁRIO':'DESBLOQUEAR'));
+  btn.disabled=selectedSkin===s.id||!owned;
+  btn.addEventListener('click',()=>{
+   let owns=JSON.parse(localStorage.getItem('moonRunnerOwnedSkins')||'["verde"]');
+   if(!owns.includes(s.id)){
+    if(bankCoins<s.cost){cost.textContent='Moedas insuficientes!';return}
+    bankCoins-=s.cost;localStorage.setItem('moonRunnerBankCoins',String(bankCoins));owns.push(s.id);localStorage.setItem('moonRunnerOwnedSkins',JSON.stringify(owns));
+   }
+   selectedSkin=s.id;localStorage.setItem('moonRunnerSkin',selectedSkin);applySkin();renderSkins();
+  });
+  card.appendChild(btn);grid.appendChild(card);
+ });
+}
+document.getElementById('skinBtn').addEventListener('click',()=>{renderSkins();overlay.style.display='none';document.getElementById('ranking').style.display='none';document.getElementById('skins').style.display='flex'});
+document.getElementById('skinClose').addEventListener('click',()=>{document.getElementById('skins').style.display='none';if(!running)overlay.style.display='flex'});
+
+// props
+const obstacles=[],coinItems=[];
+function makeObstacle(z){
+  const lane=Math.floor(Math.random()*3);
+  const roll=Math.random();
+  const g=new THREE.Group();
+  let type;
+  if(roll<.22){
+    type='crate';
+    part(g,new THREE.BoxGeometry(1.45,1.35,1.45),new THREE.MeshStandardMaterial({color:0xb66b35,metalness:.25,roughness:.8}),[0,.72,0]);
+    part(g,new THREE.BoxGeometry(1.5,.12,1.5),new THREE.MeshStandardMaterial({color:0xffb04a,emissive:0x4a1d00}),[0,1.42,0]);
+    for(let k=-1;k<=1;k++) part(g,new THREE.BoxGeometry(.08,1.25,.08),dark,[k*.48,.72,.74]);
+  }else if(roll<.43){
+    type='rock';
+    const rock=part(g,new THREE.DodecahedronGeometry(.82,0),new THREE.MeshStandardMaterial({color:0x8793a8,roughness:1}),[0,.72,0]);
+    rock.scale.set(1.05,.9,1.15);
+    part(g,new THREE.DodecahedronGeometry(.28,0),new THREE.MeshStandardMaterial({color:0x596477}),[.45,.35,.35]);
+  }else if(roll<.61){
+    type='crater';
+    part(g,new THREE.CylinderGeometry(.92,.92,.12,24),new THREE.MeshStandardMaterial({color:0x8a91a2,roughness:1}),[0,.04,0]);
+    part(g,new THREE.CylinderGeometry(.73,.78,.08,24),new THREE.MeshStandardMaterial({color:0x171d2d,roughness:1}),[0,.105,0]);
+    const rim=new THREE.Mesh(new THREE.TorusGeometry(.78,.13,8,24),new THREE.MeshStandardMaterial({color:0xb5a9a0,roughness:.9}));
+    rim.rotation.x=Math.PI/2;rim.position.y=.13;g.add(rim);
+  }else if(roll<.79){
+    type='energy';
+    part(g,new THREE.BoxGeometry(1.75,2.65,.18),new THREE.MeshStandardMaterial({color:0x25cfff,transparent:true,opacity:.72,emissive:0x087ca8,emissiveIntensity:1.5,metalness:.4}),[0,1.35,0]);
+    part(g,new THREE.BoxGeometry(1.95,.16,.28),new THREE.MeshStandardMaterial({color:0x9af5ff,emissive:0x26bfff,emissiveIntensity:2}),[0,2.72,0]);
+    for(let x of [-.86,.86]) part(g,new THREE.CylinderGeometry(.09,.12,.18,8),new THREE.MeshStandardMaterial({color:0x8af5ff,emissive:0x168dff}),[x,1.35,0]);
+  }else{
+    // Portão vermelho alto e largo: obstáculo EXCLUSIVO de deslizar/agachar.
+    // A faixa superior desce visualmente até a altura do robô em pé; só há passagem abaixado.
+    type='gate';
+    for(let x of [-1.02,1.02]) part(g,new THREE.BoxGeometry(.34,2.65,.58),new THREE.MeshStandardMaterial({color:0xb52b45,metalness:.35,emissive:0x3a0610}),[x,1.325,0]);
+    part(g,new THREE.BoxGeometry(2.72,1.02,.78),new THREE.MeshStandardMaterial({color:0xff405e,emissive:0x8c1025,emissiveIntensity:1.1}),[0,1.72,0]);
+    part(g,new THREE.BoxGeometry(2.38,.16,.82),new THREE.MeshStandardMaterial({color:0xffc4cb,emissive:0x8c1025}),[0,1.18,0]);
+  }
+  g.position.set(lanes[lane],0,z);
+  scene.add(g);
+  obstacles.push({g,lane,type,passed:false});
+}
+function makeCoins(z){let lane=Math.floor(Math.random()*3);for(let j=0;j<4;j++){let c=new THREE.Mesh(new THREE.TorusGeometry(.28,.09,8,16),new THREE.MeshStandardMaterial({color:0xffd84d,metalness:.7,emissive:0x805000}));c.position.set(lanes[lane],1.35,z-j*1.15);scene.add(c);coinItems.push(c)}}
+for(let i=0;i<9;i++){makeObstacle(-18-i*12);if(i%2===0)makeCoins(-25-i*13)}
+let lane=1, targetX=0, jumping=false,ducking=false,vy=0,score=0,coins=0,speed=17,running=false,dead=false,last=0,elapsedTime=0,distanceMeters=0;
+function moveLane(dir){if(!running||dead)return;lane=Math.max(0,Math.min(2,lane+dir));targetX=lanes[lane]}
+let duckTimer=null;
+function jump(){
+ if(!running||dead)return;
+ // Pular cancela o agachamento imediatamente, sem esperar o temporizador.
+ if(duckTimer){clearTimeout(duckTimer);duckTimer=null;}
+ ducking=false;
+ if(!jumping){jumping=true;vy=9.6;playSfx('jump');vibrate(35);}
+}
+function duck(){
+ if(!running||dead)return;
+ ducking=true;
+ if(duckTimer)clearTimeout(duckTimer);
+ // No ar, o comando para baixo faz o robô descer rapidamente.
+ if(jumping){vy=-27;duckTimer=setTimeout(()=>{ducking=false;duckTimer=null},260);return;}
+ duckTimer=setTimeout(()=>{ducking=false;duckTimer=null},850);
+}
+let sx=0,sy=0,tracking=false;const surface=renderer.domElement;
+surface.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;tracking=true;},{passive:true});
+surface.addEventListener('pointerup',e=>{if(!tracking)return;tracking=false;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;if(Math.abs(dx)>Math.abs(dy)){if(dx>0)moveLane(1);else moveLane(-1)}else{if(dy<0)jump();else duck()}},{passive:true});
+surface.addEventListener('pointercancel',()=>{tracking=false;},{passive:true});
+window.addEventListener('keydown',e=>{const key=e.key.toLowerCase();if(key==='arrowright'||key==='d')moveLane(1);if(key==='arrowleft'||key==='a')moveLane(-1);if(key==='arrowup'||key===' '||key==='w')jump();if(key==='arrowdown'||key==='s')duck()});
+let gameMode='normal';
+const modeNames={normal:'NORMAL',nocoin:'NO COIN',ranked:'RANQUEADA',ranked_nocoin:'RANQUEADA NO COIN'};
+// Preferências locais do jogador.
+const soundToggle=document.getElementById('soundToggle'),vibrationToggle=document.getElementById('vibrationToggle');
+soundToggle.checked=localStorage.getItem('moonRunnerSound')!=='off';
+vibrationToggle.checked=localStorage.getItem('moonRunnerVibration')==='on';
+let audioContext=null;
+function playSfx(kind){if(!soundToggle.checked)return;try{const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;audioContext=audioContext||new Ctx();if(audioContext.state==='suspended')audioContext.resume();const osc=audioContext.createOscillator(),gain=audioContext.createGain(),now=audioContext.currentTime;const cfg=kind==='coin'?[760,1120,.11]:kind==='jump'?[300,520,.13]:[180,75,.28];osc.type='sine';osc.frequency.setValueAtTime(cfg[0],now);osc.frequency.exponentialRampToValueAtTime(cfg[1],now+cfg[2]);gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.12,now+.012);gain.gain.exponentialRampToValueAtTime(.0001,now+cfg[2]);osc.connect(gain);gain.connect(audioContext.destination);osc.start(now);osc.stop(now+cfg[2]+.02);}catch(e){}}
+function vibrate(ms){if(vibrationToggle.checked&&navigator.vibrate)navigator.vibrate(ms)}
+document.getElementById('settingsBtn').addEventListener('click',()=>{overlay.style.display='none';document.getElementById('settingsPanel').style.display='flex'});
+document.getElementById('settingsClose').addEventListener('click',()=>{document.getElementById('settingsPanel').style.display='none';if(!running)overlay.style.display='flex'});
+soundToggle.addEventListener('change',()=>localStorage.setItem('moonRunnerSound',soundToggle.checked?'on':'off'));
+vibrationToggle.addEventListener('change',()=>localStorage.setItem('moonRunnerVibration',vibrationToggle.checked?'on':'off'));
+document.getElementById('resultRanking').addEventListener('click',()=>{document.getElementById('runResult').style.display='none';showRanking()});
+document.querySelectorAll('#modeChoices button').forEach(btn=>btn.addEventListener('click',()=>{
+ gameMode=btn.dataset.mode;
+ document.querySelectorAll('#modeChoices button').forEach(b=>b.classList.toggle('active',b===btn));
+ document.getElementById('modeLabel').textContent='MODO SELECIONADO: '+modeNames[gameMode];document.getElementById('help').textContent=(gameMode==='nocoin'||gameMode==='ranked_nocoin')?'NO COIN: não pegue moedas! Se pegar, perde · A/D ou ←/→: pistas · W/↑: pular · S/↓: abaixar':'A/D ou ←/→: trocar de pista · W/↑: pular · S/↓: abaixar';
+}));
+function rankKey(){return 'moonRunnerTop100_'+gameMode}
+function getRanks(){try{return JSON.parse(localStorage.getItem(rankKey())||'[]')}catch(e){return []}}
+function formatTime(seconds){seconds=Math.max(0,Number(seconds)||0);const mins=Math.floor(seconds/60);const secs=(seconds%60).toFixed(1).padStart(4,'0');return String(mins).padStart(2,'0')+':'+secs}
+function saveRank(){
+ let profile;try{profile=JSON.parse(localStorage.getItem('moonRunnerAccountV1')||'null')}catch(e){}
+ const name=(profile&&profile.nick)||localStorage.getItem('moonRunnerNick')||'Piloto Lunar';
+ const rows=getRanks(),key=name.trim().toLocaleLowerCase('pt-BR');
+ const previous=rows.find(r=>String(r.name||'').trim().toLocaleLowerCase('pt-BR')===key);
+ if(previous){
+   if(elapsedTime>(Number(previous.time)||0)){previous.time=elapsedTime;previous.score=Math.floor(score);previous.date=Date.now();}
+ }else rows.push({name,score:Math.floor(score),time:elapsedTime,date:Date.now()});
+ rows.sort((a,b)=>(Number(b.time)||0)-(Number(a.time)||0)||(Number(b.score)||0)-(Number(a.score)||0));
+ localStorage.setItem(rankKey(),JSON.stringify(rows.slice(0,100)));
+}
+function showRanking(){overlay.style.display='none';document.getElementById('skins').style.display='none';let rows=getRanks();document.querySelector('#rankPanel h2').textContent='🏆 RANKING '+({normal:'NORMAL',nocoin:'NO COIN',ranked:'RANQUEADA',ranked_nocoin:'RANQUEADA NO COIN'}[gameMode]||'LOCAL');const podium=document.getElementById('podium');podium.innerHTML='';const order=[1,0,2],classes=['second','first','third'],medals=['🥈','🥇','🥉'];order.forEach((idx,i)=>{let r=rows[idx];let d=document.createElement('div');d.className='pod '+classes[i];d.innerHTML='<div style="font-size:27px">'+medals[i]+'</div><small>'+(r?escapeText(r.name):'Vazio')+'</small><div>'+(r?r.score:0)+' pts</div><small>⏱️ '+(r?formatTime(r.time||0):'00:00.0')+'</small>';podium.appendChild(d)});let list=document.getElementById('rankList');list.innerHTML='';if(!rows.length){list.innerHTML='<p style="text-align:center">Ainda não há pontuações. Jogue para entrar no ranking!</p>'}else rows.forEach((r,i)=>{let d=document.createElement('div');d.className='rankRow';d.innerHTML='<span>#'+(i+1)+'</span><span>'+escapeText(r.name)+'<small style="display:block;color:#9feaff">⏱️ '+formatTime(r.time||0)+'</small></span><strong>'+r.score+' pts</strong>';list.appendChild(d)});document.getElementById('ranking').style.display='flex'}
+function escapeText(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+
+function renderManagedRanking(){
+ const mode=document.getElementById('rankManageMode').value,rows=(()=>{try{return JSON.parse(localStorage.getItem('moonRunnerTop100_'+mode)||'[]')}catch(e){return []}})();
+ document.getElementById('rankManageList').innerHTML=rows.length?rows.map((r,i)=>'<div>#'+(i+1)+' — '+escapeText(r.name)+' • '+formatTime(r.time||0)+'</div>').join(''):'Ranking vazio neste modo.';
+}
+document.getElementById('rankManageMode').addEventListener('change',renderManagedRanking);
+document.getElementById('rankManageSave').addEventListener('click',()=>{
+ const dev=isDeveloper(),mode=document.getElementById('rankManageMode').value,nick=document.getElementById('rankManageNick').value.trim(),time=Number(document.getElementById('rankManageTime').value),pos=Number(document.getElementById('rankManagePosition').value),status=document.getElementById('rankManageStatus');
+ if(!canModerate()){status.textContent='Sem permissão.';return} if(!nick||!Number.isFinite(time)||time<0){status.textContent='Informe apelido e tempo válidos.';return}
+ let rows;try{rows=JSON.parse(localStorage.getItem('moonRunnerTop100_'+mode)||'[]')}catch(e){rows=[]}
+ const idx=rows.findIndex(r=>String(r.name||'').toLocaleLowerCase('pt-BR')===nick.toLocaleLowerCase('pt-BR'));
+ if(!dev){const me=(currentProfile()||{}).nick||'';if(nick.toLocaleLowerCase('pt-BR')!==me.toLocaleLowerCase('pt-BR')){status.textContent='ADM só pode corrigir o próprio tempo.';return}if(idx>=0&&Math.abs(time-(Number(rows[idx].time)||0))>300){status.textContent='ADM pode ajustar no máximo 5 minutos.';return}if(pos<=3){status.textContent='ADM não pode escolher posições do Top 3.';return}}
+ const entry=idx>=0?rows.splice(idx,1)[0]:{name:nick,score:0,date:Date.now()};entry.time=time;entry.date=Date.now();rows.splice(Math.min(rows.length,Math.max(0,pos-1)),0,entry);localStorage.setItem('moonRunnerTop100_'+mode,JSON.stringify(rows.slice(0,100)));addAdminActivity((dev?'Developer':'ADM')+' ajustou ranking '+mode+': '+nick+' para '+formatTime(time)+' (posição '+pos+')');renderManagedRanking();status.textContent='Ranking atualizado neste dispositivo.';
+});
+document.getElementById('rankManageRemove').addEventListener('click',()=>{
+ const dev=isDeveloper(),mode=document.getElementById('rankManageMode').value,nick=document.getElementById('rankManageNick').value.trim(),status=document.getElementById('rankManageStatus');if(!canModerate()||!nick){status.textContent='Informe o apelido.';return}
+ let rows;try{rows=JSON.parse(localStorage.getItem('moonRunnerTop100_'+mode)||'[]')}catch(e){rows=[]}const idx=rows.findIndex(r=>String(r.name||'').toLocaleLowerCase('pt-BR')===nick.toLocaleLowerCase('pt-BR'));if(idx<0){status.textContent='Jogador não encontrado.';return}if(!dev&&idx<3){status.textContent='ADM não pode remover jogadores do Top 3.';return}rows.splice(idx,1);localStorage.setItem('moonRunnerTop100_'+mode,JSON.stringify(rows));addAdminActivity((dev?'Developer':'ADM')+' removeu '+nick+' do ranking '+mode);renderManagedRanking();status.textContent='Registro removido deste dispositivo.';
+});
+
+document.getElementById('adminBtn').addEventListener('click',()=>{
+ if(!canModerate())return;
+ renderRoleList();renderAdminData();refreshDeveloperCommandStats();renderMoonEvents();renderLocalStats();openAdminTab('overview');document.getElementById('adminStatus').textContent='';
+ document.getElementById('adminWelcome').textContent=currentRole()==='admin'?'🛡️ Olá, ADM! Vamos cuidar da comunidade?':'👑 Olá, Developer! Você tem acesso às funções de ADM e Influencer.';
+ document.getElementById('adminPanel').style.display='flex';overlay.style.display='none';
+ document.getElementById('devCommandsTab').style.display=isDeveloper()?'':'none';
+ document.querySelectorAll('#adminTabs button[data-tab="players"],#adminTabs button[data-tab="gameconfig"],#adminTabs button[data-tab="news"]').forEach(b=>b.style.display=isDeveloper()?'':'none');document.querySelector('#adminTabs button[data-tab="ranking"]').style.display='';
+ document.getElementById('tab-players').style.display=isDeveloper()?'':'none';
+ if(!isDeveloper())openAdminTab('moderation');renderManagedRanking();
+});
+document.getElementById('adminTabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(b)openAdminTab(b.dataset.tab)});
+document.getElementById('adminClose').addEventListener('click',()=>{document.getElementById('adminPanel').style.display='none';if(!running)overlay.style.display='flex'});
+document.getElementById('roleApply').addEventListener('click',()=>{
+ const actor=currentRole(),nick=document.getElementById('roleNick').value.trim(),wanted=document.getElementById('roleChoice').value,customName=document.getElementById('roleCustomName').value.trim(),status=document.getElementById('adminStatus');
+ if(actor!=='developer'){status.textContent='Somente Developer pode alterar cargos.';return}
+ if(!nick){status.textContent='Digite o apelido do jogador.';return}
+ if(wanted==='developer'){status.textContent='O cargo Developer é exclusivo e não pode ser atribuído por este painel.';return}
+ const roles=readRoles(),key=nick.toLocaleLowerCase('pt-BR');
+ if(roles[key]==='developer'){status.textContent='O cargo Developer está protegido.';return}
+ if(wanted==='player')delete roles[key];else roles[key]=wanted;
+ localStorage.setItem(roleStoreKey,JSON.stringify(roles));
+ const names=readRoleNames();if(wanted==='player'||!customName)delete names[key];else names[key]=customName;localStorage.setItem(roleNamesKey,JSON.stringify(names));
+ status.textContent='Cargo e nome personalizado atualizados localmente para '+nick+'.';addAdminActivity('Cargo de '+nick+' alterado para '+(customName||roleLabels[wanted]||wanted));renderRoleList();refreshRoleUI();document.getElementById('roleCustomName').value='';
+});
+function moderationAction(type){const nick=document.getElementById('modNick').value.trim(),reason=document.getElementById('modReason').value.trim();if(!nick){document.getElementById('adminStatus').textContent='Digite o apelido para moderar.';return}const rows=readLocalList('moonRunnerModeration');if(type==='remoção de suspensão'){let found=false;rows.forEach(x=>{if(x.nick.toLowerCase()===nick.toLowerCase()&&x.type==='suspensão'&&!x.cleared){x.cleared=true;found=true}});if(!found){document.getElementById('adminStatus').textContent='Nenhuma suspensão local ativa para esse apelido.';return}}else rows.unshift({type,nick,reason:reason||'Sem motivo informado',date:Date.now(),cleared:false});writeLocalList('moonRunnerModeration',rows.slice(0,100));document.getElementById('adminStatus').textContent='Ação registrada localmente.';addAdminActivity(type+' para '+nick);}
+document.getElementById('warnPlayer').addEventListener('click',()=>moderationAction('aviso'));document.getElementById('banPlayer').addEventListener('click',()=>moderationAction('suspensão'));document.getElementById('unbanPlayer').addEventListener('click',()=>moderationAction('remoção de suspensão'));
+document.getElementById('saveAnnouncement').addEventListener('click',()=>{if(!isDeveloper()){document.getElementById('adminStatus').textContent='Somente Developer pode alterar configurações do jogo.';return}const msg=document.getElementById('adminAnnouncementInput').value.trim();localStorage.setItem('moonRunnerAdminAnnouncement',msg);document.getElementById('configStatus').textContent=msg?'Aviso salvo neste dispositivo.':'Aviso apagado.';addAdminActivity('Aviso do menu atualizado');renderAdminData()});
+document.getElementById('saveMultiplier').addEventListener('click',()=>{if(!isDeveloper()){document.getElementById('adminStatus').textContent='Somente Developer pode alterar configurações do jogo.';return}localStorage.setItem('moonRunnerCoinMultiplier',document.getElementById('coinMultiplier').value);document.getElementById('configStatus').textContent='Multiplicador '+document.getElementById('coinMultiplier').value+'x salvo para as próximas moedas.';addAdminActivity('Configuração de moedas atualizada')});
+document.getElementById('clearAnnouncement').addEventListener('click',()=>{if(!isDeveloper()){document.getElementById('adminStatus').textContent='Somente Developer pode alterar configurações do jogo.';return}localStorage.removeItem('moonRunnerAdminAnnouncement');renderAdminData();addAdminActivity('Aviso apagado')});
+document.getElementById('clearActivity').addEventListener('click',()=>{if(!isDeveloper()){document.getElementById('adminStatus').textContent='Somente Developer pode alterar configurações do jogo.';return}localStorage.removeItem('moonRunnerAdminActivity');renderAdminData()});
+
+function refreshDeveloperCommandStats(){
+ const mult=document.getElementById('devCurrentMultiplier');
+ const wallet=document.getElementById('devCurrentWallet');
+ if(mult)mult.textContent=(localStorage.getItem('moonRunnerCoinMultiplier')||'1')+'x';
+ if(wallet)wallet.textContent=String(bankCoins);
+}
+document.getElementById('devGiveCoins').addEventListener('click',()=>{
+ if(!isDeveloper())return;
+ const amount=Math.floor(Number(document.getElementById('devCoinAmount').value));
+ const status=document.getElementById('devCommandStatus');
+ if(!Number.isFinite(amount)||amount<1||amount>100000){status.textContent='Digite uma quantidade entre 1 e 100.000 moedas.';return;}
+ bankCoins+=amount;
+ localStorage.setItem('moonRunnerBankCoins',String(bankCoins));
+ status.textContent='Comando executado: '+amount+' moedas adicionadas à carteira deste perfil.';
+ refreshDeveloperCommandStats();renderAdminData();
+ addAdminActivity('Developer adicionou '+amount+' moedas à carteira atual');
+});
+document.getElementById('devTenX').addEventListener('click',()=>{
+ if(!isDeveloper())return;
+ localStorage.setItem('moonRunnerCoinMultiplier','10');
+ document.getElementById('coinMultiplier').value='10';
+ document.getElementById('devCommandStatus').textContent='🚀 Bônus 10x ativado! Cada moeda coletada valerá 10 moedas.';
+ refreshDeveloperCommandStats();addAdminActivity('Bônus 10x ativado');
+});
+document.getElementById('devResetBonus').addEventListener('click',()=>{
+ if(!isDeveloper())return;
+ localStorage.setItem('moonRunnerCoinMultiplier','1');
+ document.getElementById('coinMultiplier').value='1';
+ document.getElementById('devCommandStatus').textContent='Multiplicador restaurado para 1x.';
+ refreshDeveloperCommandStats();addAdminActivity('Multiplicador restaurado para 1x');
+});
+function renderPromoCodes(){
+ const list=readLocalList('moonRunnerInfluencerCodes');
+ const nick=(currentProfile()||{}).nick||'Criador';
+ const role=currentRole();
+ const visible=(role==='admin'||role==='developer')?list:list.filter(x=>String(x.owner||'').toLowerCase()===nick.toLowerCase());
+ const box=document.getElementById('promoCodeStatus');
+ box.innerHTML=visible.length?visible.map(x=>{
+  const kind=x.type==='skin'?'🎨 '+escapeText(x.skinName||x.skinId||'Skin'):'🪙 '+Number(x.reward||0)+' moedas';
+  const limit=Number(x.maxUses||0), uses=Number(x.uses||0);
+  const expiry=x.expiresAt?(' • vence '+new Date(x.expiresAt).toLocaleDateString('pt-BR')):' • sem validade';
+  const active=x.active!==false;
+  const action='<button type="button" class="adminAction promoToggle" data-code="'+encodeURIComponent(String(x.code||''))+'">'+(active?'⏸️ DESATIVAR':'▶️ REATIVAR')+'</button>';
+  return '<div style="border-bottom:1px solid #ffffff22;padding:8px 0">🎟️ <b>'+escapeText(x.code)+'</b> — '+kind+'<br><small>Por '+escapeText(x.owner||'Criador')+' • '+uses+'/'+(limit||'∞')+' usos'+expiry+' • '+(active?'ATIVO':'DESATIVADO')+'</small><br>'+action+'</div>';
+ }).join(''):'Nenhum código criado ainda.';
+ const redeemed=readLocalList('moonRunnerRedeemedCodesV1');
+ const count=(role==='admin'||role==='developer')?redeemed.length:redeemed.filter(r=>visible.some(c=>String(c.code).toUpperCase()===String(r.code).toUpperCase())).length;
+ document.getElementById('influencerReward').textContent=String(count);
+}
+document.getElementById('promoCodeStatus').addEventListener('click',e=>{
+ const button=e.target.closest('button.promoToggle');
+ if(!button)return;
+ const code=decodeURIComponent(button.dataset.code||'');
+ const list=readLocalList('moonRunnerInfluencerCodes');
+ const item=list.find(x=>String(x.code||'').toUpperCase()===code.toUpperCase());
+ if(!item)return;
+ const role=currentRole(),nick=(currentProfile()||{}).nick||'';
+ if(role!=='admin'&&role!=='developer'&&String(item.owner||'').toLowerCase()!==nick.toLowerCase())return;
+ item.active=item.active===false;
+ writeLocalList('moonRunnerInfluencerCodes',list);
+ addAdminActivity((item.active?'Reativou':'Desativou')+' o código '+item.code);
+ renderPromoCodes();
+});
+const promoType=document.getElementById('promoCodeType');
+function updatePromoTypeFields(){const skin=promoType.value==='skin';document.getElementById('promoCoinFields').style.display=skin?'none':'block';document.getElementById('promoSkinFields').style.display=skin?'block':'none';}
+promoType.addEventListener('change',updatePromoTypeFields);updatePromoTypeFields();
+document.getElementById('createPromoCode').addEventListener('click',()=>{
+ const role=currentRole();
+ if(!['influencer','admin','developer'].includes(role))return;
+ const input=document.getElementById('promoCodeInput');
+ const code=input.value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g,'');
+ const type=promoType.value;
+ const reward=Math.floor(Number(document.getElementById('promoRewardInput').value));
+ const skinId=document.getElementById('promoSkinSelect').value;
+ const maxUses=Math.max(0,Math.floor(Number(document.getElementById('promoMaxUses').value)||0));
+ const expiryDays=Math.max(0,Math.floor(Number(document.getElementById('promoExpiryDays').value)||0));
+ const status=document.getElementById('promoCodeStatus');
+ if(code.length<3||code.length>16){status.textContent='O código deve ter de 3 a 16 caracteres (letras e números).';return;}
+ if(type==='coins'&&(!Number.isFinite(reward)||reward<1||reward>10000)){status.textContent='A recompensa deve ficar entre 1 e 10.000 moedas.';return;}
+ const list=readLocalList('moonRunnerInfluencerCodes');
+ if(list.some(x=>String(x.code).toUpperCase()===code)){status.textContent='Esse código já existe neste dispositivo. Escolha outro.';return;}
+ const nick=(currentProfile()||{}).nick||'Criador';
+ const skinNames={azul:'Gelo Cósmico',vermelho:'Chama Solar',roxo:'Nebulosa',dourado:'Lenda Dourada'};
+ list.push({code,type,reward:type==='coins'?reward:0,skinId:type==='skin'?skinId:null,skinName:type==='skin'?skinNames[skinId]:null,owner:nick,createdAt:Date.now(),uses:0,maxUses,expiresAt:expiryDays?Date.now()+expiryDays*86400000:0});
+ writeLocalList('moonRunnerInfluencerCodes',list);
+ addAdminActivity('Criou o código promocional '+code);
+ input.value='';status.textContent='Código '+code+' criado com sucesso!';renderPromoCodes();
+});
+
+// Aba de resgate de códigos promocionais (disponível para todos os jogadores).
+const redeemPanel=document.getElementById('redeemPanel');
+document.getElementById('redeemCodeBtn').addEventListener('click',()=>{document.getElementById('redeemCodeInput').value='';document.getElementById('redeemCodeStatus').textContent='';redeemPanel.style.display='flex';});
+document.getElementById('redeemCodeClose').addEventListener('click',()=>{redeemPanel.style.display='none';});
+document.getElementById('redeemCodeSubmit').addEventListener('click',()=>{
+ const input=document.getElementById('redeemCodeInput');const status=document.getElementById('redeemCodeStatus');
+ const code=input.value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g,'');
+ if(!code){status.textContent='Digite um código primeiro.';return;}
+ const list=readLocalList('moonRunnerInfluencerCodes');const found=list.find(x=>String(x.code||'').toUpperCase()===code);
+ if(!found){status.textContent='Código inválido ou não encontrado.';return;}
+ if(found.active===false){status.textContent='Esse código foi desativado pelo criador.';return;}
+ const profile=currentProfile()||{};const nick=String(profile.nick||'').toLowerCase();
+ if(!nick){status.textContent='Entre na sua conta para resgatar.';return;}
+ const key='moonRunnerRedeemedCodesV1';const redeemed=readLocalList(key);
+ if(redeemed.some(x=>x.code===code&&x.nick===nick)){status.textContent='Você já resgatou esse código.';return;}
+ if(found.expiresAt&&Date.now()>Number(found.expiresAt)){status.textContent='Esse código expirou.';return;}
+ if(Number(found.maxUses||0)>0&&Number(found.uses||0)>=Number(found.maxUses)){status.textContent='Esse código atingiu o limite de resgates.';return;}
+ if(found.type==='skin'){
+  const skinId=String(found.skinId||'');
+  if(!skinOptions.some(s=>s.id===skinId)){status.textContent='A skin deste código não está disponível.';return;}
+  const owns=JSON.parse(localStorage.getItem('moonRunnerOwnedSkins')||'["verde"]');
+  if(!owns.includes(skinId)){owns.push(skinId);localStorage.setItem('moonRunnerOwnedSkins',JSON.stringify(owns));}
+  found.uses=Number(found.uses||0)+1;writeLocalList('moonRunnerInfluencerCodes',list);
+  redeemed.push({code,nick,date:Date.now()});writeLocalList(key,redeemed);
+  addAdminActivity(nick+' resgatou o código '+code);
+  renderSkins();status.textContent='🎉 Skin '+(found.skinName||skinId)+' desbloqueada! Vá à loja de skins para equipar.';input.value='';return;
+ }
+ const reward=Math.max(0,Math.floor(Number(found.reward)||0));if(reward<1){status.textContent='Esse código não possui recompensa válida.';return;}
+ bankCoins+=reward;localStorage.setItem('moonRunnerBankCoins',String(bankCoins));
+ found.uses=Number(found.uses||0)+1;writeLocalList('moonRunnerInfluencerCodes',list);
+ redeemed.push({code,nick,date:Date.now()});writeLocalList(key,redeemed);addAdminActivity(nick+' resgatou o código '+code);renderSkins();
+ status.textContent='🎉 Código resgatado! Você recebeu '+reward+' moedas.';input.value='';
+});
+document.getElementById('redeemCodeInput').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('redeemCodeSubmit').click();});
+
+document.getElementById('influencerBtn').addEventListener('click',()=>{if(!['influencer','admin','developer'].includes(currentRole()))return;const nick=(currentProfile()||{}).nick||'Criador';document.getElementById('influencerHello').textContent=currentRole()==='developer'?'Olá, Developer! Você tem acesso às funções de ADM e Influencer.':currentRole()==='admin'?'Olá, ADM! Você também pode usar as ferramentas de Influencer.':'Olá, '+nick+'!';document.getElementById('influencerCode').textContent=('MOON'+nick.replace(/[^a-z0-9]/gi,'').toUpperCase()).slice(0,14);renderPromoCodes();document.getElementById('influencerPanel').style.display='flex';overlay.style.display='none'});
+document.getElementById('influencerClose').addEventListener('click',()=>{document.getElementById('influencerPanel').style.display='none';if(!running)overlay.style.display='flex'});
+
+document.getElementById('rankBtn').addEventListener('click',showRanking);document.getElementById('rankClose').addEventListener('click',()=>{document.getElementById('ranking').style.display='none';if(!running)overlay.style.display='flex'});
+function endGame(){if(dead)return;dead=true;running=false;playSfx('crash');vibrate(180);document.getElementById('runTimer').style.display='block';saveRank();document.getElementById('skins').style.display='none';document.getElementById('ranking').style.display='none';document.getElementById('settingsPanel').style.display='none';overlay.style.display='flex';document.querySelector('#panel h1').textContent='FIM DE JOGO';document.querySelector('#panel p').textContent='Resultado salvo no ranking '+modeNames[gameMode]+'.';document.getElementById('runResult').style.display='block';document.getElementById('resultTime').textContent=formatTime(elapsedTime);document.getElementById('resultMeters').textContent=Math.floor(distanceMeters)+' m';document.getElementById('resultPoints').textContent=Math.floor(score);document.getElementById('resultCoins').textContent=coins;startBtn.textContent='JOGAR DE NOVO'}
+function reset(){document.getElementById('runResult').style.display='none';document.querySelector('#panel h1').textContent='MOON RUNNER 3D';document.querySelector('#panel p').textContent='Corra pela Lua, desvie dos obstáculos e pegue moedas!';score=0;coins=0;elapsedTime=0;distanceMeters=0;document.getElementById('timer').textContent='00:00.0';document.getElementById('meters').textContent='0';lane=1;targetX=0;robot.position.y=0;robot.position.x=0;robot.scale.set(1,1,1);robot.rotation.set(0,0,0);arms.forEach(a=>a.rotation.set(0,0,0));legs.forEach(l=>l.rotation.set(0,0,0));jumping=false;ducking=false;if(duckTimer)clearTimeout(duckTimer);duckTimer=null;vy=0;dead=false;speed=17;document.getElementById('points').textContent='0';document.getElementById('coins').textContent='0';obstacles.forEach(o=>scene.remove(o.g));coinItems.forEach(c=>scene.remove(c));obstacles.length=0;coinItems.length=0;for(let i=0;i<9;i++){makeObstacle(-18-i*12);if(i%2===0)makeCoins(-25-i*13)}coinItems.forEach(c=>c.visible=true);running=true;document.getElementById('runTimer').style.display='block';document.getElementById('ranking').style.display='none';document.getElementById('skins').style.display='none';overlay.style.display='none';last=performance.now()}
+startBtn.addEventListener('click',reset);
+let fpsSampleStart=0,fpsFrames=0,lastHudUpdate=0;function animate(t){requestAnimationFrame(animate);let dt=Math.min((t-last)/1000,.04);if(!last)dt=0;last=t;fpsFrames++;if(!fpsSampleStart)fpsSampleStart=t;if(t-fpsSampleStart>=1200){const measuredFps=fpsFrames*1000/(t-fpsSampleStart);fpsFrames=0;fpsSampleStart=t;if(performanceMode==='auto'){if(measuredFps<43&&renderer.getPixelRatio()>(isMobileDevice ? .75 : 1)){autoPixelRatio=Math.max(isMobileDevice ? .75 : 1,autoPixelRatio-.12);renderer.setPixelRatio(autoPixelRatio);renderer.shadowMap.enabled=false;}else if(measuredFps>57&&renderer.getPixelRatio()<(isMobileDevice?1:1.35)){autoPixelRatio=Math.min(isMobileDevice?1:1.35,autoPixelRatio+.06);renderer.setPixelRatio(autoPixelRatio);}}}if(running){elapsedTime+=dt;distanceMeters+=speed*dt;if(t-lastHudUpdate>100){document.getElementById('timer').textContent=formatTime(elapsedTime);document.getElementById('meters').textContent=Math.floor(distanceMeters).toString();lastHudUpdate=t;}dustField.position.z+=speed*dt*.22;if(dustField.position.z>8)dustField.position.z=0;score+=dt*10;speed=Math.min(27,17+score/180);document.getElementById('points').textContent=Math.floor(score);robot.position.x+=(targetX-robot.position.x)*Math.min(1,dt*12);// Animação procedural: passada alternada, impulso, pose no ar e aterrissagem amortecida.
+let runT=t*.0105;const stride=Math.sin(runT);const airborne=jumping;const crouch=ducking;
+if(jumping){vy-=19*dt;robot.position.y+=vy*dt;if(robot.position.y<=0){robot.position.y=0;jumping=false;vy=0;}}
+const jumpAmount=Math.max(0,Math.min(1,robot.position.y/1.65));
+const gaitBlend=crouch?.08:(airborne?.12:1);
+const runBob=(!airborne&&!crouch)?Math.abs(Math.sin(runT*2))*.045:0;
+robot.position.y=airborne?robot.position.y:runBob;
+arms.forEach((a,i)=>{const side=i===0?-1:1;const swing=Math.sin(runT+i*Math.PI);const targetX=crouch?-.95:(airborne?-.95-jumpAmount*.28:swing*.72);a.rotation.x+=(targetX-a.rotation.x)*Math.min(1,dt*14);const targetZ=crouch?side*.12:side*(.035+Math.max(0,swing)*.055);a.rotation.z+=(targetZ-a.rotation.z)*Math.min(1,dt*12)});
+legs.forEach((l,i)=>{const swing=Math.sin(runT+i*Math.PI+Math.PI);const targetX=crouch?-.92:(airborne?-.28-jumpAmount*.5:swing*.88);l.rotation.x+=(targetX-l.rotation.x)*Math.min(1,dt*15)});
+const lean=crouch?-.22:(airborne?-.10:-.035);robot.rotation.x+=(lean-robot.rotation.x)*Math.min(1,dt*9);
+const sway=(!crouch&&!airborne)?Math.sin(runT)*.022:0;robot.rotation.z+=(sway-robot.rotation.z)*Math.min(1,dt*8);
+// Agachamento comprime o corpo; no pouso há uma pequena absorção do impacto.
+const landingSquash=(!jumping&&vy===0&&robot.position.y===0&&!crouch)?1:1;
+const targetScaleY=crouch?.64:(airborne?1.04:landingSquash);
+robot.scale.y+=(targetScaleY-robot.scale.y)*Math.min(1,dt*16);
+robot.scale.x+=( (crouch?1.04:1)-robot.scale.x)*Math.min(1,dt*12);
+
+for(let o of obstacles){
+  const previousZ=o.g.position.z;
+  o.g.position.z+=speed*dt;
+  // Colisão por janela espacial: evita que o obstáculo atravesse o jogador entre frames.
+  // A faixa acompanha a profundidade do robô (z=3.2) e usa uma largura coerente com a pista.
+  const collisionZ=Math.abs(o.g.position.z-3.2)<=1.15 || (previousZ<2.05&&o.g.position.z>=2.05&&o.g.position.z<=4.35);
+  if(!o.passed&&collisionZ){
+    o.passed=true;
+    const horizontalOverlap=Math.abs(robot.position.x-o.g.position.x)<1.12;
+    if(horizontalOverlap){
+      let hit=false;
+      if(o.type==='gate'){
+        // O portão vermelho é exclusivo de agachamento: pular não evita a colisão.
+        // Só passa por baixo enquanto o estado de agachamento estiver ativo.
+        hit=(!ducking || jumping || robot.position.y>0.08);
+      }else if(o.type==='energy'){
+        hit=true;
+      }else if(o.type==='crater'){
+        hit=robot.position.y<0.82;
+      }else{
+        // Caixas e pedras são obstáculos de salto.
+        hit=robot.position.y<1.18;
+      }
+      if(hit)endGame();
+    }
+  }
+  if(o.g.position.z>10){
+  let farthest=-18;
+  for(const other of obstacles) if(other!==o) farthest=Math.min(farthest,other.g.position.z);
+  o.g.position.z=farthest-11-Math.random()*7;
+  o.lane=Math.floor(Math.random()*3);o.g.position.x=lanes[o.lane];o.passed=false;
+}}
+for(let c of coinItems){
+  c.position.z+=speed*dt;c.rotation.y+=dt*4;
+  // Moedas podem ser coletadas correndo normalmente ou abaixado.
+  // A janela de profundidade considera a passagem entre frames para não perder moedas.
+  const hitboxX = 0.62;
+  const coinInRange = c.position.z>2.15&&c.position.z<4.35;
+  const canCollect = ducking || (!jumping && robot.position.y <= 0.08);
+  if(c.visible&&coinInRange&&Math.abs(robot.position.x-c.position.x)<hitboxX&&canCollect){
+    c.visible=false;
+    if(gameMode==='nocoin'||gameMode==='ranked_nocoin'){endGame();}
+    else{playSfx('coin');vibrate(18);const multiplier=Math.max(1,Math.min(10,Number(localStorage.getItem('moonRunnerCoinMultiplier')||1)));coins+=multiplier;bankCoins+=multiplier;localStorage.setItem('moonRunnerBankCoins',String(bankCoins));document.getElementById('coins').textContent=coins}
+  }
+  if(c.position.z>10){c.position.z=-100-Math.random()*35;c.visible=true}
+}
+}renderer.render(scene,camera)}requestAnimationFrame(animate);
+window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight,false)});
+})();
+</script></body></html>

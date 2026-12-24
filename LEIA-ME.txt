@@ -1,0 +1,13 @@
+MOON RUNNER 3D — VERSÃO OTIMIZADA PARA DESEMPENHO
+
+Como usar: extraia o ZIP e abra moon_runner_modos/index.html em uma hospedagem HTTPS ou servidor local.
+
+O menu Configurações agora inclui quatro opções gráficas:
+- Automático (recomendado): monitora a fluidez e reduz a resolução gráfica se o FPS cair.
+- Alto desempenho: prioriza fluidez, reduz a resolução de renderização e desliga sombras.
+- Equilibrado: compromisso entre qualidade e desempenho.
+- Gráficos melhores: aumenta a resolução e ativa sombras; pode pesar mais em celulares simples.
+
+A opção escolhida fica salva neste navegador. Em celulares, o jogo inicia com configurações mais leves e sem antialiasing para reduzir o custo gráfico. O navegador e a tela do aparelho determinam o limite real de FPS; nenhuma configuração garante uma taxa fixa em todos os aparelhos.
+
+As funções de jogo, modos, controles, skins, contas locais, painéis e ranking foram preservadas. Dados baseados em localStorage continuam locais ao navegador/dispositivo.
